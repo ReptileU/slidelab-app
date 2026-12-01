@@ -28,6 +28,18 @@ from slidelab.telegram.widgets import service as widgets
 log = logging.getLogger(__name__)
 
 INVITE_ASSETS = Path(__file__).resolve().parent.parent / "assets" / "invite"
+HOWTO_ASSETS = Path(__file__).resolve().parent.parent / "assets" / "howto"
+
+
+def howto_image(key: str, lang: Lang | None) -> Path | None:
+    """Картинка-инструкция «как открыть» (tools/make_howto.py) на языке клиента, если есть."""
+    code = lang.value if lang else "ru"
+    path = HOWTO_ASSETS / f"{key}_{code}.png"
+    if not path.is_file():
+        path = HOWTO_ASSETS / f"{key}_ru.png"
+    return path if path.is_file() else None
+
+
 _INVITE_FILE_IDS: dict[Lang, str] = {}  # file_id карточки-приглашения по языку — загружаем один раз
 
 
@@ -438,6 +450,13 @@ class Flows:
         for key, url in links.items():
             await self.n.client(user, "link_" + key, url=html.escape(url))
         for key in howto:
+            image = howto_image(key, user.lang)
+            if image is not None:  # картинка с шагами понятнее текста, особенно с телефона
+                try:
+                    await self.bot.send_photo(user.tg_id, FSInputFile(image), caption=t(lang, "how_" + key))
+                    continue
+                except TelegramAPIError:
+                    log.warning("Инструкция-картинка %s не отправилась клиенту %s", image.name, user.tg_id)
             await self.n.client(user, "how_" + key)
         if first:
             order.delivered = True

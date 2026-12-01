@@ -229,8 +229,9 @@ TEXTS: dict[str, str] = {
         "3. Open the file → «Open with Google Slides»"
     ),
     "how_canva": (
-        "<b>How to open in Canva</b>\n"
-        "1. Save the PPTX above\n2. In Canva: «Create a design» → «Import file»\n3. Pick the PPTX — everything is editable"
+        "<b>How to open in Canva</b> — steps in the picture:\n"
+        "1. Save the PPTX above\n2. Canva app → «+» → «Import file»\n3. Pick the PPTX — everything is editable\n"
+        "<i>On a computer: drag the PPTX onto canva.com</i>"
     ),
     "after_delivery": "Need changes? Two rounds of edits are free.\n<i>Another format — use the buttons in the message above.</i>",
     "btn_revise": "Request edits",
