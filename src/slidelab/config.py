@@ -46,6 +46,10 @@ class Settings(BaseSettings):
     webhook_url: str | None = None  # пусто — long polling
     # Облако: ключ, по которому сессия Claude берёт заказы и сдаёт работу через /pipeline (пусто — выключено)
     pipeline_key: SecretStr | None = None
+    # Сразу будить задачу-дизайнера, когда по заказу появилась работа: адрес и токен API-триггера задачи
+    # (claude.ai/code/routines → задача → Add another trigger → API). Пусто — задача работает по расписанию
+    routine_fire_url: str | None = None
+    routine_fire_token: SecretStr | None = None
     bot_port: int = 8080
 
     # --- Mini App ---

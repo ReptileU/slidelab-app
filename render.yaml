@@ -24,6 +24,10 @@ services:
         sync: false
       - key: UNSPLASH_ACCESS_KEY # бесплатный Access Key Unsplash; пусто — фото только из Wikimedia
         sync: false
+      - key: ROUTINE_FIRE_URL # адрес API-триггера задачи-дизайнера (claude.ai/code/routines); пусто — по расписанию
+        sync: false
+      - key: ROUTINE_FIRE_TOKEN # токен этого триггера (sk-ant-oat01-…)
+        sync: false
       - key: ASSETS_CHAT_ID # закрытый канал для картинок конструктора (бот — админ); пусто — чат команды
         sync: false
       # адрес сервиса (webhook и Mini App) Render подставляет сам — RENDER_EXTERNAL_URL

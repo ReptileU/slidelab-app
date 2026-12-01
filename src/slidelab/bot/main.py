@@ -25,7 +25,7 @@ from aiogram.webhook.aiohttp_server import SimpleRequestHandler, setup_applicati
 from aiohttp import web
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from slidelab.bot import publisher, tasks
+from slidelab.bot import publisher, tasks, wakeup
 from slidelab.bot.middlewares import ContextMiddleware, DbSessionMiddleware, SerialMiddleware
 from slidelab.bot.routers import build_router
 from slidelab.config import Settings, get_settings
@@ -194,6 +194,8 @@ def start_background(bot: Bot, dp: Dispatcher, settings: Settings) -> list["asyn
     ]
     if settings.admin_id and settings.channel:
         jobs.append(asyncio.create_task(publisher.loop(bot)))
+    if settings.routine_fire_url and settings.routine_fire_token:
+        jobs.append(asyncio.create_task(wakeup.loop(sm, settings)))
     return jobs
 
 
