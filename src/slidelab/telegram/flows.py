@@ -406,7 +406,12 @@ class Flows:
         files = self.pipeline.delivered_files(order)
         fmts = formats_of(files)
         links = order.deliver_links or {}
-        fmts += [k for k in ("gslides", "canva") if k in links or "pptx" in fmts]
+        # Google Slides — всегда, если есть PPTX (ссылка или инструкция). Canva — только когда есть готовая
+        # ссылка-копия (владелец ответил ею на файлы): без ссылки кнопка лишь заставляет клиента импортировать сам
+        if "gslides" in links or "pptx" in fmts:
+            fmts.append("gslides")
+        if "canva" in links:
+            fmts.append("canva")
         return fmts
 
     def view_url(self, order: Order) -> str | None:

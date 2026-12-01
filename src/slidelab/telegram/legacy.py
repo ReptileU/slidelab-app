@@ -170,7 +170,9 @@ def order_formats(order: Order) -> list[str]:
     if not order.deliver_dir:
         return []
     fmts = [f for f in formats_of([Path(n) for n in order.deliver_files or []]) if f != "docx"]
-    fmts += [k for k in ("gslides", "canva") if k in (order.deliver_links or {}) or "pptx" in fmts]
+    links = order.deliver_links or {}
+    fmts += ["gslides"] if "gslides" in links or "pptx" in fmts else []
+    fmts += ["canva"] if "canva" in links else []  # Canva — только готовой ссылкой
     return fmts
 
 
