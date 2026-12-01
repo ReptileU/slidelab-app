@@ -438,11 +438,17 @@ class Flows:
         links = {k: v for k, v in (order.deliver_links or {}).items() if k != "view"}
         first = not order.delivered
         howto: list[str] = []
+        if choice == "gslides" and "gslides" not in links:
+            url = await self.make_gslides(order, files)
+            if url:
+                links = {"gslides": url}
+                files = [f for f in files if first and fmt_of(f) == "docx"]
+                choice = "gslides_link"
         if choice in ("gslides", "canva") and choice not in links:
             # ссылки нет — PPTX и короткая инструкция, как открыть его в своём аккаунте
             files = [f for f in files if fmt_of(f) == "pptx" or (first and fmt_of(f) == "docx")]
             howto, links = [choice], {}
-        elif choice != "all":
+        elif choice not in ("all", "gslides_link"):
             files = [f for f in files if fmt_of(f) == choice or (first and fmt_of(f) == "docx")]
             links = {k: v for k, v in links.items() if k == choice}
         if not files and not links:
@@ -468,6 +474,22 @@ class Flows:
             await self.n.client(user, "after_delivery", kb.after_delivery(lang_of(user), order.id))
             await self.offer_credit(order, user)
         return True
+
+    async def make_gslides(self, order: Order, files: list[Path]) -> str | None:
+        """Своя копия в Google Slides: один раз на заказ, ссылка запоминается в deliver_links."""
+        from slidelab.core.services import gslides
+
+        pptx = next((f for f in files if fmt_of(f) == "pptx"), None)
+        if pptx is None or not gslides.enabled(self.settings):
+            return None
+        try:
+            url = await gslides.GoogleSlides(self.settings).copy_link(pptx, f"{order.topic} — SlideLab #{order.id}")
+        except Exception:
+            log.exception("Google Slides для заказа #%s не получились — отдаём PPTX с инструкцией", order.id)
+            return None
+        order.deliver_links = {**(order.deliver_links or {}), "gslides": url}
+        await self.session.flush()
+        return url
 
     async def send_files(
         self, chat_id: int, files: list[Path], caption: str | None = None, markup: InlineKeyboardMarkup | None = None

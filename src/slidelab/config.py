@@ -86,6 +86,11 @@ class Settings(BaseSettings):
     youtube_api_key: SecretStr | None = None
     # Фото Unsplash в помощнике (бесплатный Access Key на unsplash.com/developers). Пусто — только Wikimedia
     unsplash_access_key: SecretStr | None = None
+    # Google Slides для клиента: бот загружает PPTX в Google Диск студии (отдельный аккаунт SlideLab),
+    # открывает просмотр по ссылке и даёт ссылку «Создать копию». Пусто — PPTX и инструкция, как раньше
+    google_client_id: str | None = None
+    google_client_secret: SecretStr | None = None
+    google_refresh_token: SecretStr | None = None
 
     # --- Оплата ---
     pay_uzum: str = ""
