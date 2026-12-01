@@ -85,7 +85,8 @@ export const researchApi = {
   stats: (country: string, indicator: string, lang: string) =>
     request<Stats>(`/research/stats?${new URLSearchParams({ country, indicator, lang })}`),
   videos: (q: string, lang: string) => request<Video[]>(`/research/videos?${new URLSearchParams({ q, lang })}`),
-  addPhoto: (deckId: number, url: string) => post<DeckAsset>(`/research/decks/${deckId}/photo`, { url }),
+  addPhoto: (deckId: number, url: string, ping: string | null = null) =>
+    post<DeckAsset>(`/research/decks/${deckId}/photo`, { url, ping }),
 };
 
 export const api = {

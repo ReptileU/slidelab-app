@@ -11,6 +11,7 @@
 """
 
 import asyncio
+import contextlib
 import html
 import re
 import time
@@ -28,7 +29,9 @@ TTL = 24 * 3600
 TIMEOUT = 12
 
 # Откуда разрешено скачивать картинку на сервер (защита: сервер не ходит по произвольным адресам)
-PHOTO_HOSTS = {"upload.wikimedia.org"}
+PHOTO_HOSTS = {"upload.wikimedia.org", "images.unsplash.com"}
+# Unsplash просит отмечать каждое использование фото запросом на download_location
+PING_HOSTS = {"api.unsplash.com"}
 
 # Показатели World Bank, понятные школьникам и студентам
 INDICATORS: dict[str, dict[str, str]] = {
@@ -141,6 +144,8 @@ class Photo:
     license: str
     width: int
     height: int
+    source: str = "commons"  # commons | unsplash
+    ping: str | None = None  # Unsplash: адрес «фото использовано» (download_location)
 
 
 @dataclass(slots=True)
@@ -224,9 +229,10 @@ def wiki_lang(lang: str) -> str:
 
 
 class Research:
-    def __init__(self, fetcher: Fetcher, youtube_key: str | None = None) -> None:
+    def __init__(self, fetcher: Fetcher, youtube_key: str | None = None, unsplash_key: str | None = None) -> None:
         self.f = fetcher
         self.youtube_key = youtube_key
+        self.unsplash_key = unsplash_key
 
     # Википедия -------------------------------------------------------------
 
@@ -336,6 +342,47 @@ class Research:
     # Wikimedia Commons -----------------------------------------------------
 
     async def photos(self, q: str) -> list[Photo]:
+        """Сначала Unsplash (красивее, если есть ключ), потом Wikimedia Commons (документальные фото)."""
+        tasks = [self._commons(q)]
+        if self.unsplash_key:
+            tasks.insert(0, self._unsplash(q))
+        found = await asyncio.gather(*tasks, return_exceptions=True)
+        if all(isinstance(f, BaseException) for f in found):
+            raise ResearchError("Фото сейчас не ищутся — попробуйте позже")
+        return [p for f in found if isinstance(f, list) for p in f]
+
+    async def _unsplash(self, q: str) -> list[Photo]:
+        key = self.unsplash_key
+
+        async def make() -> list[Photo]:
+            data = await self.f.json(
+                "https://api.unsplash.com/search/photos",
+                {"query": q, "per_page": 12, "content_filter": "high", "client_id": key},
+            )
+            out = []
+            for it in data.get("results", []):
+                urls, user, links = it.get("urls", {}), it.get("user", {}), it.get("links", {})
+                if not urls.get("regular"):
+                    continue
+                out.append(
+                    Photo(
+                        title=clean(it.get("alt_description") or it.get("description") or ""),
+                        thumb=urls.get("small", urls["regular"]),
+                        url=urls["regular"],
+                        page=links.get("html", ""),
+                        author=clean(user.get("name", "")),
+                        license="Unsplash",
+                        width=int(it.get("width") or 0),
+                        height=int(it.get("height") or 0),
+                        source="unsplash",
+                        ping=links.get("download_location"),
+                    )
+                )
+            return out
+
+        return list(await cached(f"unsplash:{q.lower()}", make))
+
+    async def _commons(self, q: str) -> list[Photo]:
         async def make() -> list[Photo]:
             data = await self.f.json(
                 "https://commons.wikimedia.org/w/api.php",
@@ -374,9 +421,14 @@ class Research:
 
         return list(await cached(f"photos:{q.lower()}", make))
 
-    async def download_photo(self, url: str) -> bytes:
+    async def download_photo(self, url: str, ping: str | None = None) -> bytes:
         if urlparse(url).scheme != "https" or urlparse(url).hostname not in PHOTO_HOSTS:
             raise ResearchError("Картинку можно взять только из найденных помощником")
+        if ping and self.unsplash_key:
+            if urlparse(ping).scheme != "https" or urlparse(ping).hostname not in PING_HOSTS:
+                raise ResearchError("Картинку можно взять только из найденных помощником")
+            with contextlib.suppress(ResearchError):  # отметка для автора; не прошла — фото всё равно берём
+                await self.f.json(ping, {"client_id": self.unsplash_key})
         return await self.f.bytes(url)
 
     # World Bank ------------------------------------------------------------

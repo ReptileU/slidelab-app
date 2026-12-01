@@ -120,8 +120,12 @@ export function AssistantSheet({
     setBusy(p.url);
     setError(null);
     try {
-      const asset = await researchApi.addPhoto(deckId, p.url);
-      onPhoto(asset, `${t("a_photo_by")}: ${p.author || "—"}, ${p.license}, Wikimedia Commons`);
+      const asset = await researchApi.addPhoto(deckId, p.url, p.ping);
+      const credit =
+        p.source === "unsplash"
+          ? `${t("a_photo_by")}: ${p.author || "—"} / Unsplash`
+          : `${t("a_photo_by")}: ${p.author || "—"}, ${p.license}, Wikimedia Commons`;
+      onPhoto(asset, credit);
       done();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : t("b_upload_err"));
@@ -208,7 +212,7 @@ export function AssistantSheet({
                 {(data as FoundPhoto[]).map((p) => (
                   <button key={p.url} className="assist-photo" disabled={!!busy} onClick={() => void addPhoto(p)}>
                     <img src={p.thumb} alt="" loading="lazy" onError={(e) => (e.currentTarget.style.visibility = "hidden")} />
-                    <span>{busy === p.url ? "…" : `${p.author || "—"} · ${p.license}`}</span>
+                    <span>{busy === p.url ? "…" : p.source === "unsplash" ? `${p.author || "—"} · Unsplash` : `${p.author || "—"} · ${p.license}`}</span>
                   </button>
                 ))}
               </div>

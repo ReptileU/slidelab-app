@@ -25,7 +25,8 @@ def get_research(request: Request, settings: SettingsDep, viewer: ViewerDep) -> 
     rs.throttle(viewer.user.id)
     fetcher: rs.Fetcher = getattr(request.app.state, "research_fetcher", None) or _default_fetcher
     key = settings.youtube_api_key.get_secret_value() if settings.youtube_api_key else None
-    return rs.Research(fetcher, youtube_key=key)
+    unsplash = settings.unsplash_access_key.get_secret_value() if settings.unsplash_access_key else None
+    return rs.Research(fetcher, youtube_key=key, unsplash_key=unsplash)
 
 
 ResearchDep = Annotated[rs.Research, Depends(get_research)]
@@ -38,6 +39,7 @@ class SourcesOut(BaseModel):
     photos: bool = True
     stats: bool = True
     videos: bool
+    unsplash: bool
     indicators: dict[str, str]
 
 
@@ -47,6 +49,7 @@ async def sources(settings: SettingsDep, viewer: ViewerDep) -> SourcesOut:
     lang = str(viewer.user.lang or "ru")
     return SourcesOut(
         videos=settings.youtube_api_key is not None,
+        unsplash=settings.unsplash_access_key is not None,
         indicators={k: v.get(lang, v["en"]) for k, v in rs.INDICATORS.items()},
     )
 
@@ -89,6 +92,7 @@ async def videos(q: Q, research: ResearchDep, lang: str = "ru") -> Any:
 
 class PhotoIn(BaseModel):
     url: str = Field(max_length=1000)
+    ping: str | None = Field(None, max_length=1000)  # Unsplash: download_location найденного фото
 
 
 @router.post("/decks/{deck_id}/photo", status_code=201)
@@ -103,7 +107,7 @@ async def add_photo(
 ) -> AssetOut:
     """Найденное фото → в презентацию: сервер скачивает его (только с Wikimedia), сжимает и сохраняет."""
     deck = await DeckService(session).get(viewer.user, deck_id)
-    blob = await research.download_photo(data.url)
+    blob = await research.download_photo(data.url, data.ping)
     store = TelegramStore(bot, settings.deck_assets_chat_id)
     asset = await DeckAssetService(session, store).add(deck, DeckAssetKind.IMAGE, blob)
     await session.commit()

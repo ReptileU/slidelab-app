@@ -86,6 +86,28 @@ class FakeFetcher:
                 for y, v in [(2022, 35.6e6), (2021, 34.9e6), (2020, None)]
             ]
             return [{"page": 1}, rows]
+        if "api.unsplash.com/search" in url:
+            assert p["client_id"] == "uk"
+            return {
+                "results": [
+                    {
+                        "alt_description": "dry sea bed",
+                        "width": 5000,
+                        "height": 3000,
+                        "urls": {
+                            "regular": "https://images.unsplash.com/photo-1?w=1080",
+                            "small": "https://images.unsplash.com/photo-1?w=400",
+                        },
+                        "user": {"name": "Jane Doe"},
+                        "links": {
+                            "html": "https://unsplash.com/photos/1",
+                            "download_location": "https://api.unsplash.com/photos/1/download",
+                        },
+                    }
+                ]
+            }
+        if "api.unsplash.com/photos/" in url:
+            return {"url": "ok"}
         if "googleapis.com/youtube" in url:
             return {
                 "items": [{"id": {"videoId": "xyz"}, "snippet": {"title": "Арал &amp; люди", "channelTitle": "Doc"}}]
@@ -181,3 +203,26 @@ async def test_throttle(api_env: dict[str, Any], monkeypatch: pytest.MonkeyPatch
     c = api_env["client"]
     codes = [(await c.get("/api/research/papers", params={"q": "Aral"}, headers=auth())).status_code for _ in range(3)]
     assert codes == [200, 200, 429]
+
+
+async def test_unsplash_photos_with_key(api_env: dict[str, Any]) -> None:
+    from pydantic import SecretStr
+
+    c = api_env["client"]
+    assert (await c.get("/api/research/sources", headers=auth())).json()["unsplash"] is False
+    c._transport.app.state.settings.unsplash_access_key = SecretStr("uk")
+    assert (await c.get("/api/research/sources", headers=auth())).json()["unsplash"] is True
+
+    photos = (await c.get("/api/research/photos", params={"q": "Aral"}, headers=auth())).json()
+    assert [p["source"] for p in photos] == ["unsplash", "commons"]
+    u = photos[0]
+    assert u["author"] == "Jane Doe" and u["license"] == "Unsplash" and u["ping"].endswith("/download")
+
+    did = (await c.post("/api/decks", json={"title": "Арал"}, headers=auth())).json()["id"]
+    r = await c.post(f"/api/research/decks/{did}/photo", json={"url": u["url"], "ping": u["ping"]}, headers=auth())
+    assert r.status_code == 201
+    assert "https://api.unsplash.com/photos/1/download" in api_env["fetcher"].calls  # автору засчитано использование
+    r = await c.post(
+        f"/api/research/decks/{did}/photo", json={"url": u["url"], "ping": "https://evil.example/x"}, headers=auth()
+    )
+    assert r.status_code == 502

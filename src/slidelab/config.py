@@ -80,6 +80,8 @@ class Settings(BaseSettings):
     assets_chat_id: int | None = None
     # Помощник конструктора: поиск видео (бесплатный ключ Google Cloud с YouTube Data API). Пусто — без видео
     youtube_api_key: SecretStr | None = None
+    # Фото Unsplash в помощнике (бесплатный Access Key на unsplash.com/developers). Пусто — только Wikimedia
+    unsplash_access_key: SecretStr | None = None
 
     # --- Оплата ---
     pay_uzum: str = ""

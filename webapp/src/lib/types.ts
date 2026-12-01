@@ -315,6 +315,7 @@ export interface Credits {
 
 export interface ResearchSources {
   videos: boolean;
+  unsplash: boolean;
   indicators: Record<string, string>;
 }
 
@@ -350,6 +351,8 @@ export interface FoundPhoto {
   license: string;
   width: number;
   height: number;
+  source: "commons" | "unsplash";
+  ping: string | null;
 }
 
 export interface Stats {
