@@ -42,7 +42,8 @@ async def test_wakes_once_per_stage_and_repeats_if_untaken(
 
     assert await waker.check(session) == [order.id]
     assert f"заказ #{order.id}: cover_todo" in texts[0]
-    assert "pk-123" not in texts[0]  # ключей в тексте запуска нет
+    assert "pk-123" not in texts[0]  # самого ключа в тексте нет — только адрес коннектора
+    assert "SLIDELAB_MCP=https://slidelab-test.onrender.com/mcp/" in texts[0]
 
     assert await waker.check(session) == []  # уже будили
     clock.advance(seconds=int(REPEAT.total_seconds()) + 1)

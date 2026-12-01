@@ -2,8 +2,8 @@
 
 Задача «делать заказы» (Claude Code routine) с триггером API запускается POST-запросом на её адрес
 (ROUTINE_FIRE_URL) с токеном (ROUTINE_FIRE_TOKEN) — оба берутся на claude.ai/code/routines → API.
-В текст запуска бот кладёт только номера и стадии заказов: сами заказы задача читает
-через коннектор SlideLab (api/mcp_server.py).
+В текст запуска бот кладёт номера и стадии заказов и адрес коннектора SlideLab (api/mcp_server.py):
+им задача читает задание и сдаёт результат.
 
 Будим, когда заказ впервые попал в cover_todo / deck_todo / edit_todo, и повторно — если за REPEAT
 его так и не взяли (claim.json) и не сдали (review.json / failed.json): за запуск задача делает ≤ 2 заказов.
@@ -70,11 +70,17 @@ class Waker:
             return [i for i, _ in due]
         return []
 
-    @staticmethod
-    def _text(due: list[tuple[int, str]]) -> str:
-        """Только номера и стадии: заказы задача читает через коннектор SlideLab, ключей в тексте нет."""
+    def _text(self, due: list[tuple[int, str]]) -> str:
+        """Номера, стадии и адрес коннектора SlideLab (MCP) — им задача работает с заказами, даже если коннектор
+        ещё не подключён в claude.ai. Сам PIPELINE_KEY в текст не попадает: адрес из него только выводится."""
+        from slidelab.api.mcp_server import mcp_path
+
         lines = ["Запуск от бота: появилась работа по заказам."]
         lines += [f"- заказ #{i}: {stage}" for i, stage in due]
+        base = (self.settings.webhook_url or "").rstrip("/")
+        path = mcp_path(self.settings)
+        if base and path:
+            lines += ["", f"SLIDELAB_MCP={base}{path}/"]
         return "\n".join(lines)
 
     async def _post(self, text: str) -> bool:

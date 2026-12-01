@@ -1,0 +1,278 @@
+{
+ "title": "GTA 6",
+ "theme": {
+  "bg": "#140B22",
+  "ink": "#F3ECFF",
+  "muted": "#9C90B8",
+  "accent": "#FF3EA5",
+  "accent2": "#29E3D6",
+  "paper": "#24183A",
+  "dark": "#0B0614",
+  "on_dark": "#F3ECFF",
+  "title_font": "Unbounded",
+  "title_weight": 700
+ },
+ "slides": [
+  {
+   "layout": "photo",
+   "image": {
+    "file": "carlyle.jpg",
+    "credit": "Фото: Radomianin, общественное достояние / Wikimedia Commons",
+    "focus": [
+     0.5,
+     0.5
+    ]
+   },
+   "overlay": "left",
+   "overlay_strength": 0.9,
+   "kicker": "Игры · Бизнес · 19 ноября 2026",
+   "title_box": [
+    0.8,
+    1.6,
+    6.2
+   ],
+   "title_h": 2.6,
+   "title_size": 40,
+   "title": "GTA 6: как одна игра стала крупнейшим запуском в истории развлечений",
+   "page": false
+  },
+  {
+   "layout": "split",
+   "kicker": "Для тех, кто не играл",
+   "title": "GTA — игра-город, где можно делать что угодно",
+   "text": "Grand Theft Auto — серия игр студии Rockstar Games с 1997 года. Это «открытый мир»: огромный город, где можно ездить, работать, нарушать закон и отвечать за это. Города в игре — сатира на настоящие американские: серия высмеивает «американскую мечту».",
+   "facts": [
+    {
+     "value": "≈480 млн",
+     "label": "копий всех игр серии"
+    },
+    {
+     "value": "≈235 млн",
+     "label": "копий GTA V (2013)"
+    }
+   ],
+   "image": {
+    "file": "miami_wide.jpg",
+    "credit": "Фото: greyloch, CC BY-SA 2.0 / Wikimedia Commons",
+    "focus": [
+     0.55,
+     0.5
+    ]
+   },
+   "source": "TheWrap, 20.11.2026 (данные Rockstar); BBC News, 20.11.2026"
+  },
+  {
+   "layout": "bignum",
+   "kicker": "13 лет ожидания",
+   "title": "Первый трейлер посмотрели больше 90 млн раз за сутки",
+   "number": "90,4 млн",
+   "unit": "просмотров на YouTube за 24 часа — 5 декабря 2023 года",
+   "text": "Это рекорд Книги Гиннесса для показа видеоигры. Между GTA V и GTA 6 прошло 13 лет — самый долгий перерыв в истории серии: те, кому в 2013-м было 10 лет, дождались игру студентами.",
+   "source": "AppGazers, 2026; BBC News, 20.11.2026"
+  },
+  {
+   "layout": "timeline",
+   "kicker": "Переносы",
+   "title": "Игру дважды переносили — ради качества",
+   "events": [
+    {
+     "year": "2023",
+     "label": "Анонс",
+     "text": "Первый трейлер и обещание выпустить игру в 2025 году."
+    },
+    {
+     "year": "осень 2025",
+     "label": "План",
+     "text": "Первое окно выхода."
+    },
+    {
+     "year": "26.05.2026",
+     "label": "Перенос 1",
+     "text": "В мае 2025 года дату сдвигают на весну 2026-го."
+    },
+    {
+     "year": "19.11.2026",
+     "label": "Выход",
+     "text": "Второй перенос: Rockstar берёт время, чтобы отполировать игру.",
+     "hot": true
+    }
+   ],
+   "source": "AppGazers, 2026; Rockstar Report, 28.11.2026"
+  },
+  {
+   "layout": "three",
+   "kicker": "Где происходит действие",
+   "title": "Штат Леонида — это игровая Флорида",
+   "image": {
+    "file": "carlyle.jpg",
+    "credit": ""
+   },
+   "items": [
+    {
+     "value": "Вайс-Сити",
+     "label": "почти настоящий Майами",
+     "text": "Отели ар-деко Ocean Beach, кубинский квартал Little Cuba и крупнейший круизный порт."
+    },
+    {
+     "value": "6",
+     "label": "регионов",
+     "text": "Вайс-Сити, Леонида-Кис, Грассриверс, Порт-Гелхорн, Амброзия и гора Калага."
+    },
+    {
+     "value": "2",
+     "label": "героя",
+     "text": "Лусия Каминос — первая главная героиня-женщина в номерных частях серии — и Джейсон Дюваль."
+    }
+   ],
+   "source": "PlayStation.Blog, 18.11.2026; ABC News, 19.11.2026"
+  },
+  {
+   "layout": "photo",
+   "image": {
+    "file": "miami_wide.jpg",
+    "credit": "Фото: greyloch, CC BY-SA 2.0 / Wikimedia Commons",
+    "focus": [
+     0.5,
+     0.5
+    ]
+   },
+   "overlay": "left",
+   "overlay_strength": 0.93,
+   "kicker": "Сюжет",
+   "title_box": [
+    0.8,
+    0.7,
+    5.4
+   ],
+   "title_h": 1.3,
+   "title_size": 28,
+   "title": "«Лёгкое дело» идёт не по плану",
+   "text": "Лусия вышла из тюрьмы Леониды и мечтает о хорошей жизни, Джейсон после армии работает на наркокурьеров на островах. Пара в духе Бонни и Клайда оказывается в центре преступного заговора, охватившего весь штат, — и выбраться можно только вместе.",
+   "text_box": [
+    0.8,
+    2.3,
+    4.9,
+    3.4
+   ],
+   "text_size": 16,
+   "source": "Rockstar Games Newswire; PlayStation.Blog, 18.11.2026",
+   "source_w": 6
+  },
+  {
+   "layout": "three",
+   "kicker": "Цена и формат",
+   "title": "Почти 1 млн сумов — и даже без диска",
+   "image": {
+    "file": "dualsense.jpg",
+    "credit": ""
+   },
+   "items": [
+    {
+     "value": "$79,99",
+     "label": "обычное издание",
+     "text": "Около 1 млн сумов. Это на $10 дороже обычной новой игры."
+    },
+    {
+     "value": "$99,99",
+     "label": "Ultimate Edition",
+     "text": "Дополнительные машины, оружие и одежда."
+    },
+    {
+     "value": "PS5 · Xbox",
+     "label": "только консоли",
+     "text": "В коробке — код для загрузки, диска нет. Версия для ПК пока не объявлена."
+    }
+   ],
+   "source": "Take-Two, пресс-релиз 24.06.2026; ABC News, 19.11.2026"
+  },
+  {
+   "layout": "bignum",
+   "kicker": "Ещё до выхода",
+   "title": "32,5 млн копий купили, не увидев игру",
+   "number": "32,5 млн",
+   "unit": "копий продано до релиза — рекорд для всех платформ",
+   "text": "Sony и Microsoft сообщили, что это самая предзаказываемая игра в истории их магазинов. В день выхода средняя оценка критиков на Metacritic — 99 из 100.",
+   "source": "Rockstar Games через TheWrap, 20.11.2026; AppGazers, 2026"
+  },
+  {
+   "layout": "chart",
+   "kicker": "Игры против кино и концертов",
+   "title": "За один день GTA 6 заработала больше, чем «Человек-паук» за весь прокат",
+   "kind": "hbar",
+   "categories": [
+    "GTA 6 — первый день",
+    "«Человек-паук: Совершенно новый день» — весь прокат",
+    "Тур Тейлор Свифт The Eras Tour",
+    "Мюзикл «Гамильтон» на Бродвее"
+   ],
+   "series": [
+    [
+     "Млрд долларов",
+     [
+      3.79,
+      2.5,
+      2.0,
+      1.2
+     ]
+    ]
+   ],
+   "fmt": "0.00",
+   "highlight": [
+    0
+   ],
+   "callout": "$3,79 млрд",
+   "text": "По данным Rockstar, это крупнейший запуск в истории развлечений.",
+   "source": "TheWrap и Wall Street Journal, 20.11.2026; CNN Business, 20.11.2026"
+  },
+  {
+   "layout": "three",
+   "kicker": "Бизнес",
+   "title": "Самая дорогая игра — и, возможно, самая прибыльная",
+   "items": [
+    {
+     "value": "> $1 млрд",
+     "label": "бюджет разработки",
+     "text": "Официально не раскрыт: это оценки аналитиков, по некоторым — до $2 млрд."
+    },
+    {
+     "value": "≈ 75%",
+     "label": "продаж — на PS5",
+     "text": "Остальное — Xbox, по оценке Sensor Tower."
+    },
+    {
+     "value": "$10 млрд",
+     "label": "прогноз за всё время",
+     "text": "Ещё не вышли онлайн-режим и версия для ПК — как у GTA V, они принесут основной доход."
+    }
+   ],
+   "source": "BBC News, 20.11.2026; AppGazers; TheWrap, 20.11.2026"
+  },
+  {
+   "layout": "end",
+   "title": "Игры стали больше кино — и по деньгам, и по вниманию",
+   "question": "Почему миллионы людей платят заранее почти 1 млн сумов за игру, которую ещё не видели?",
+   "image": {
+    "file": "carlyle.jpg"
+   }
+  },
+  {
+   "layout": "sources",
+   "texts": [
+    "Rockstar Games Newswire, 19.11.2026 — Grand Theft Auto VI Now Available",
+    "PlayStation.Blog, 18.11.2026 — Grand Theft Auto VI launches tomorrow, November 19",
+    "Take-Two Interactive, 24.06.2026 — Rockstar Games Announces Pre-Orders for Grand Theft Auto VI",
+    "TheWrap, 20.11.2026 — Grand Theft Auto VI Shatters First-Day Sales Records With $3.8 Billion",
+    "BBC News, 20.11.2026 — GTA 6 drives spike in download demand",
+    "CNN Business, 20.11.2026 — GTA VI sales blew past $3 billion in a single day",
+    "ABC News, 19.11.2026 — GTA 6 is here: what to know",
+    "AppGazers — GTA 6 Revenue & Sales Tracker; Rockstar Report, 28.11.2026"
+   ],
+   "images": [
+    "The Carlyle, Майами-Бич: Radomianin, общественное достояние",
+    "Майами ночью: greyloch, CC BY-SA 2.0",
+    "DualSense: Chris Woodrich, CC BY-SA 4.0",
+    "Все фото — Wikimedia Commons. Официальные арты, логотипы и персонажи Rockstar не использованы"
+   ]
+  }
+ ]
+}
