@@ -84,6 +84,8 @@ async def test_orders_through_mcp(tmp_path: Path, order: Path) -> None:
         assert json.loads((order / "work.json").read_text())["canva_design_id"] == "DAx"
         assert await tool(c, url, "list_orders") == []  # сдан — работы больше нет
 
+        assert (await c.get(url)).status_code == 405  # потока уведомлений нет — сразу 405, без зависания
+
         # чужой адрес — ничего
         r = await c.post("/mcp/wrong/", headers=HEADERS, json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         assert r.status_code == 404

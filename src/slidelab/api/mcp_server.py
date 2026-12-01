@@ -259,6 +259,12 @@ class LazyMCP:
         await self._ready.wait()
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http" and scope.get("method") == "GET":
+            # Потока уведомлений нет (сервер без состояния): по спецификации MCP отвечаем 405, а не держим
+            # пустой поток открытым — иначе клиент (claude.ai) может ждать его до таймаута
+            await send({"type": "http.response.start", "status": 405, "headers": [(b"allow", b"POST")]})
+            await send({"type": "http.response.body", "body": b""})
+            return
         if scope["type"] == "http":
             await self._start()
             scope = {**scope, "path": "/", "root_path": scope.get("root_path", "")}
