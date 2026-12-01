@@ -76,6 +76,7 @@ COMMANDS = {
 STAFF_COMMANDS = [
     ("stats", "Статистика за 7 и 30 дней"),
     ("test", "Тестовый заказ: /test тема"),
+    ("mcp", "Адрес коннектора SlideLab для Claude"),
     ("subs", "Активные пакеты"),
     ("grant", "Выдать пакет: /grant ID month"),
     ("refund", "Вернуть звёзды: /refund 12"),

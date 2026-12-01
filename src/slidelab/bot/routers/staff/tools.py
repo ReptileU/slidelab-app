@@ -1,4 +1,4 @@
-"""Служебные команды: /emoji, /demo, /logo, /test."""
+"""Служебные команды: /emoji, /demo, /logo, /test, /mcp."""
 
 import html
 
@@ -150,3 +150,24 @@ async def cmd_test(message: Message, command: CommandObject, session: AsyncSessi
     await flows.order_created(order, user)
     await session.commit()
     await message.answer(f"🧪 Тестовый заказ <b>#{order.id}</b> создан: {html.escape(order.topic)}")
+
+
+@router.message(Command("mcp"))
+async def cmd_mcp(message: Message, settings: Settings) -> None:
+    """/mcp — адрес коннектора «SlideLab» для Claude: заказы видны в Claude напрямую. Только владельцу."""
+    from slidelab.api.mcp_server import mcp_path
+
+    if message.from_user is None or message.from_user.id != settings.admin_id:
+        await message.answer("Адрес коннектора показывается только владельцу.")
+        return
+    path = mcp_path(settings)
+    base = (settings.webhook_url or "").rstrip("/")
+    if not path or not base:
+        await message.answer("Коннектор работает только в облачном боте с PIPELINE_KEY.")
+        return
+    await message.answer(
+        "🔌 <b>Коннектор SlideLab для Claude</b>\n\n"
+        f"<code>{html.escape(base + path + '/')}</code>\n\n"
+        "claude.ai → Настройки → Коннекторы → Добавить свой коннектор → название SlideLab, этот адрес.\n"
+        "Адрес — как пароль: никому не пересылайте. Поменять — сменить PIPELINE_KEY в Render."
+    )

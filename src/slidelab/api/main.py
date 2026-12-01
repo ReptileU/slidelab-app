@@ -167,6 +167,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.include_router(module.router, prefix="/api")
     if settings.pipeline_key:  # облако: сессия Claude работает с заказами через HTTP, а не через папку
         app.include_router(pipeline.router)
+        from slidelab.api import mcp_server
+
+        # коннектор Claude «SlideLab»: заказы как инструменты MCP (адрес — команда /mcp в боте)
+        mcp_app = mcp_server.LazyMCP(mcp_server.build(settings))
+        path = mcp_server.mcp_path(settings) or "/mcp/-"
+        app.add_route(path, mcp_app, methods=["GET", "POST", "DELETE"])  # type: ignore[arg-type]  # без «/» на конце
+        app.mount(path, mcp_app)
 
     @app.get("/api/health")
     async def health() -> dict[str, str]:

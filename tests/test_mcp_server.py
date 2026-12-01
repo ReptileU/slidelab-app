@@ -1,0 +1,89 @@
+"""Коннектор SlideLab для Claude: заказы как инструменты MCP по секретному адресу."""
+
+import json
+from pathlib import Path
+from typing import Any
+
+import httpx
+import pytest
+from fastapi import FastAPI
+from pydantic import SecretStr
+
+from slidelab.api.mcp_server import LazyMCP, build, mcp_path
+from slidelab.config import Settings
+
+HEADERS = {"Accept": "application/json, text/event-stream", "Content-Type": "application/json"}
+
+
+def settings(tmp_path: Path) -> Settings:
+    return Settings(_env_file=None, bot_token="1:x", work_dir=tmp_path, pipeline_key=SecretStr("pk"))  # type: ignore[call-arg]
+
+
+@pytest.fixture
+def order(tmp_path: Path) -> Path:
+    d = tmp_path / "5"
+    (d / "files").mkdir(parents=True)
+    (d / "status.json").write_text(json.dumps({"stage": "cover_todo", "paid": True}), encoding="utf-8")
+    brief = {"topic": "Аральское море", "slides": "до 15", "comment": "🧪 ТЕСТОВЫЙ ЗАКАЗ команды"}
+    (d / "brief.json").write_text(json.dumps(brief, ensure_ascii=False), encoding="utf-8")
+    (d / "notes.md").write_text("Клиент (правки): ярче", encoding="utf-8")
+    (d / "files" / "лекция.pdf").write_bytes(b"%PDF-1.4 x")
+    (tmp_path / "6").mkdir()
+    (tmp_path / "6" / "status.json").write_text(json.dumps({"stage": "done"}), encoding="utf-8")
+    return d
+
+
+async def call(c: httpx.AsyncClient, url: str, method: str, params: dict[str, Any] | None = None) -> Any:
+    r = await c.post(url, headers=HEADERS, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params or {}})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+async def tool(c: httpx.AsyncClient, url: str, name: str, **args: Any) -> Any:
+    res = (await call(c, url, "tools/call", {"name": name, "arguments": args}))["result"]
+    if res.get("isError"):
+        return {"error": res["content"][0]["text"]}
+    return res.get("structuredContent", {}).get("result", res.get("structuredContent"))
+
+
+async def test_orders_through_mcp(tmp_path: Path, order: Path) -> None:
+    s = settings(tmp_path)
+    path = mcp_path(s)
+    assert path and "pk" not in path  # сам ключ в адрес не попадает
+    app = FastAPI()
+    app.mount(path, LazyMCP(build(s)))
+    url = path + "/"
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://bot") as c:
+        init = await call(
+            c, url, "initialize",
+            {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "1"}},
+        )  # fmt: skip
+        assert init["result"]["serverInfo"]["name"] == "SlideLab"
+        names = {t["name"] for t in (await call(c, url, "tools/list"))["result"]["tools"]}
+        assert {"list_orders", "get_order", "read_file", "claim_order", "submit_result", "report_failure"} <= names
+
+        todo = await tool(c, url, "list_orders")
+        assert [(o["id"], o["stage"], o["test"]) for o in todo] == [(5, "cover_todo", True)]
+        full = await tool(c, url, "get_order", order_id=5)
+        assert full["brief"]["topic"] == "Аральское море" and "ярче" in full["notes"]
+        assert {"path": "files/лекция.pdf", "size": 10} in full["files"]
+        pdf = await tool(c, url, "read_file", order_id=5, path="files/лекция.pdf")
+        assert pdf["mime"] == "application/pdf" and pdf["base64"]
+
+        # записывать можно только своё
+        bad = await tool(c, url, "read_file", order_id=5, path="../6/status.json")
+        assert "error" in bad
+        assert (await tool(c, url, "claim_order", order_id=5))["ok"]
+        await tool(c, url, "save_work", order_id=5, work={"canva_design_id": "DAx"})
+        await tool(
+            c, url, "submit_result", order_id=5, kind="cover", message="Готово",
+            urls=[{"url": "https://export.canva.com/a.png", "name": "Обложка.png"}],
+        )  # fmt: skip
+        review = json.loads((order / "review" / "review.json").read_text(encoding="utf-8"))
+        assert review["kind"] == "cover" and review["urls"][0]["name"] == "Обложка.png"
+        assert json.loads((order / "work.json").read_text())["canva_design_id"] == "DAx"
+        assert await tool(c, url, "list_orders") == []  # сдан — работы больше нет
+
+        # чужой адрес — ничего
+        r = await c.post("/mcp/wrong/", headers=HEADERS, json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+        assert r.status_code == 404

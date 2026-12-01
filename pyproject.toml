@@ -18,6 +18,7 @@ dependencies = [
     "structlog>=24.1",
     "pypdfium2>=4.30",
     "pillow>=10",
+    "mcp>=2.3,<3",  # коннектор SlideLab для Claude (api/mcp_server.py)
 ]
 
 [dependency-groups]
