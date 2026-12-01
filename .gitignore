@@ -31,3 +31,4 @@ render/decks/*/out/
 render/decks/*/r/
 render/decks/*/*.pptx
 render/decks/*/assets/
+render/decks/*/*.pdf
