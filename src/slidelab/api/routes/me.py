@@ -34,7 +34,7 @@ router = APIRouter(prefix="/me", tags=["me"])
 
 
 @router.get("")
-async def get_me(viewer: ViewerDep, session: SessionDep) -> MeOut:
+async def get_me(viewer: ViewerDep, session: SessionDep, settings: SettingsDep) -> MeOut:
     user = viewer.user
     package = await repo.get_active_package(session, user.id, utcnow())
     first = None
@@ -45,6 +45,7 @@ async def get_me(viewer: ViewerDep, session: SessionDep) -> MeOut:
     )
     vouchers = await repo.open_coupons(session, user.id)
     return MeOut(
+        is_staff=user.tg_id in settings.staff_ids,
         id=user.id,
         first_name=user.first_name,
         username=user.username,
@@ -69,10 +70,10 @@ async def get_me(viewer: ViewerDep, session: SessionDep) -> MeOut:
 
 
 @router.patch("")
-async def set_lang(body: LangIn, viewer: ViewerDep, session: SessionDep) -> MeOut:
+async def set_lang(body: LangIn, viewer: ViewerDep, session: SessionDep, settings: SettingsDep) -> MeOut:
     viewer.user.lang = body.lang
     await session.commit()
-    return await get_me(viewer, session)
+    return await get_me(viewer, session, settings)
 
 
 # --- кошелёк: обложка из фото клиента ------------------------------------------------------
@@ -118,7 +119,7 @@ async def set_wallet_cover(body: WalletCoverIn, viewer: ViewerDep, session: Sess
     await session.commit()
     if old:
         (folder / old).unlink(missing_ok=True)
-    return await get_me(viewer, session)
+    return await get_me(viewer, session, settings)
 
 
 @router.delete("/wallet-cover")
@@ -127,7 +128,7 @@ async def reset_wallet_cover(viewer: ViewerDep, session: SessionDep, settings: S
     await session.commit()
     if old:
         (_wallet_dir(settings.data_dir) / old).unlink(missing_ok=True)
-    return await get_me(viewer, session)
+    return await get_me(viewer, session, settings)
 
 
 @router.get("/wallet-cover", response_model=None)

@@ -85,6 +85,8 @@ class Order(CreatedAtMixin, Base):
     delivered: Mapped[bool] = mapped_column(default=False)
     result_link: Mapped[str | None] = mapped_column(String(TEMPLATE_URL_MAX))  # ссылка, присланная админом
     hidden: Mapped[bool] = mapped_column(default=False)  # клиент убрал из «Моих работ»
+    # Тестовый заказ админа или менеджера: бесплатно, без оплаты и баллов, не в статистике
+    is_test: Mapped[bool] = mapped_column(default=False, server_default="false")
 
     # Зачёт заказа в пакет: несколько дней после сдачи можно купить пакет со скидкой на цену заказа
     credit_until: Mapped[datetime | None]

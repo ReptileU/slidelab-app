@@ -89,7 +89,10 @@ class OrderService:
         source: OrderSource = OrderSource.CHAT,
         ui_lang: Lang = Lang.RU,
         quick: bool = False,
+        test: bool = False,
     ) -> Order:
+        """test — заказ команды для проверки конвейера: бесплатный и сразу оплаченный (обложка → «Нравится»
+        → сразу в работу), без пакетов, купонов, баллов и лимита бесплатных обложек."""
         if idempotency_key:
             existing = await repo.get_order_by_idempotency_key(self.session, user_id, idempotency_key)
             if existing is not None:
@@ -97,7 +100,7 @@ class OrderService:
 
         due_at = self._due(draft)
         q = await self.quote(user_id, draft.quote_request())
-        if quick or (not draft.skip_cover and q.price > 0):  # короткая заявка — всегда бесплатная обложка
+        if not test and (quick or (not draft.skip_cover and q.price > 0)):  # короткая заявка — бесплатная обложка
             await self._check_free_covers(user_id)
         style_id = await repo.get_style_id(self.session, draft.style_key) if draft.style_key else None
         order = Order(
@@ -134,10 +137,13 @@ class OrderService:
             stage=None if (draft.skip_cover and not quick) else Stage.COVER_TODO,
             stage_at=self.clock(),
             idempotency_key=idempotency_key,
+            is_test=test,
         )
+        if test:
+            order.price, order.paid_from, order.package_cost, order.is_paid = 0, PaidFrom.CASH, 0, True
         self.session.add(order)
         await self.session.flush()
-        if not quick:
+        if not quick and not test:
             await self._settle(order, user_id, q)
         if order.skip_cover and order.is_paid:  # из пакета без доплаты — сразу в работу
             await self._apply(order, S.WORK, None, comment="сразу всю презентацию — из пакета")

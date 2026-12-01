@@ -35,6 +35,7 @@ from slidelab.api.schemas import (
 from slidelab.config import Settings
 from slidelab.core import repositories as repo
 from slidelab.core.enums import AttachmentKind, Lang, OrderSource, OrderStatus, PaymentProvider, Stage
+from slidelab.core.errors import ForbiddenError
 from slidelab.core.i18n import guess_lang, t
 from slidelab.core.models import Attachment, Coupon, Order, OrderEvent, ShowcaseStyle, User
 from slidelab.core.models.order import REVISION_MAX
@@ -135,13 +136,21 @@ async def create(
     viewer: ViewerDep,
     session: SessionDep,
     flows: FlowsDep,
+    settings: SettingsDep,
     idempotency_key: Annotated[str | None, Header(max_length=64)] = None,
 ) -> OrderOut:
+    if body.test and viewer.user.tg_id not in settings.staff_ids:
+        raise ForbiddenError("Тестовые заказы — только для команды")
     key = f"app:{viewer.user.tg_id}:{idempotency_key}"[:64] if idempotency_key else None
     if key and (existing := await repo.get_order_by_idempotency_key(session, viewer.user.id, key)):
         return (await _out(session, [existing], with_events=True))[0]  # повтор запроса — без уведомлений
     order = await OrderService(session).create(
-        viewer.user.id, body, idempotency_key=key, source=OrderSource.APP, ui_lang=ui_lang(viewer.user, viewer.tg)
+        viewer.user.id,
+        body,
+        idempotency_key=key,
+        source=OrderSource.APP,
+        ui_lang=ui_lang(viewer.user, viewer.tg),
+        test=body.test,
     )
     await session.commit()
     await flows.order_created(order, viewer.user)

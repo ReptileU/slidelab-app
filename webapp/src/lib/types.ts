@@ -55,6 +55,7 @@ export interface Package {
 
 export interface Me {
   id: number;
+  is_staff?: boolean; // админ или менеджер: в анкете есть «Тестовый заказ»
   first_name: string;
   username: string | null;
   photo_url: string | null;
@@ -142,6 +143,7 @@ export interface OrderDraft {
   extra_text: boolean;
   extra_notes: boolean;
   need_humor: boolean;
+  test?: boolean; // тестовый заказ команды
   title_author?: string | null;
   title_group?: string | null;
   title_teacher?: string | null;
