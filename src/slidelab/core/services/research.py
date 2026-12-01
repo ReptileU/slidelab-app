@@ -29,7 +29,9 @@ TTL = 24 * 3600
 TIMEOUT = 12
 
 # Откуда разрешено скачивать картинку на сервер (защита: сервер не ходит по произвольным адресам)
-PHOTO_HOSTS = {"upload.wikimedia.org", "images.unsplash.com"}
+# Openverse отдаёт ссылки на разные сайты; полный файл берём только с проверенных, иначе — его уменьшенную копию
+OPENVERSE_HOSTS = {"upload.wikimedia.org", "live.staticflickr.com", "images.rawpixel.com", "cdn.stocksnap.io"}
+PHOTO_HOSTS = {"upload.wikimedia.org", "images.unsplash.com", "api.openverse.org"} | OPENVERSE_HOSTS
 # Unsplash просит отмечать каждое использование фото запросом на download_location
 PING_HOSTS = {"api.unsplash.com"}
 
@@ -144,7 +146,7 @@ class Photo:
     license: str
     width: int
     height: int
-    source: str = "commons"  # commons | unsplash
+    source: str = "commons"  # commons | unsplash | openverse
     ping: str | None = None  # Unsplash: адрес «фото использовано» (download_location)
 
 
@@ -342,8 +344,9 @@ class Research:
     # Wikimedia Commons -----------------------------------------------------
 
     async def photos(self, q: str) -> list[Photo]:
-        """Сначала Unsplash (красивее, если есть ключ), потом Wikimedia Commons (документальные фото)."""
-        tasks = [self._commons(q)]
+        """Unsplash (красивее, если есть ключ), Wikimedia Commons (документальные фото и логотипы),
+        Openverse (CC-фото со всего интернета — свободная замена «Google Картинкам»)."""
+        tasks = [self._commons(q), self._openverse(q)]
         if self.unsplash_key:
             tasks.insert(0, self._unsplash(q))
         found = await asyncio.gather(*tasks, return_exceptions=True)
@@ -420,6 +423,38 @@ class Research:
             return out
 
         return list(await cached(f"photos:{q.lower()}", make))
+
+    async def _openverse(self, q: str) -> list[Photo]:
+        async def make() -> list[Photo]:
+            data = await self.f.json(
+                "https://api.openverse.org/v1/images/",
+                {"q": q, "license_type": "commercial", "page_size": 12, "mature": "false"},
+            )
+            out = []
+            for it in data.get("results", []):
+                rid, full = it.get("id"), it.get("url") or ""
+                if not rid:
+                    continue
+                thumb = f"https://api.openverse.org/v1/images/{rid}/thumb/"
+                ok = urlparse(full).scheme == "https" and urlparse(full).hostname in OPENVERSE_HOSTS
+                lic = (it.get("license") or "").upper()
+                lic = "CC0" if lic == "CC0" else f"CC {lic} {it.get('license_version') or ''}".strip()
+                out.append(
+                    Photo(
+                        title=clean(it.get("title") or ""),
+                        thumb=thumb,
+                        url=full if ok else thumb,
+                        page=it.get("foreign_landing_url") or "",
+                        author=short(clean(it.get("creator") or ""), 80),
+                        license=lic,
+                        width=int(it.get("width") or 0),
+                        height=int(it.get("height") or 0),
+                        source="openverse",
+                    )
+                )
+            return out
+
+        return list(await cached(f"openverse:{q.lower()}", make))
 
     async def download_photo(self, url: str, ping: str | None = None) -> bytes:
         if urlparse(url).scheme != "https" or urlparse(url).hostname not in PHOTO_HOSTS:

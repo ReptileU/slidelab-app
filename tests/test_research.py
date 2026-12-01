@@ -80,6 +80,23 @@ class FakeFetcher:
                     }
                 }
             }
+        if "api.openverse.org" in url:
+            return {
+                "results": [
+                    {
+                        "id": "ov1",
+                        "title": "Aral &amp; boats",
+                        "url": "https://live.staticflickr.com/1/boats.jpg",
+                        "foreign_landing_url": "https://www.flickr.com/photos/x/1",
+                        "creator": "Bob",
+                        "license": "by-sa",
+                        "license_version": "2.0",
+                        "width": 1600,
+                        "height": 900,
+                    },
+                    {"id": "ov2", "title": "x", "url": "https://evil.example/x.jpg", "license": "cc0"},
+                ]
+            }
         if "worldbank" in url:
             rows = [
                 {"date": str(y), "value": v, "country": {"value": "Uzbekistan"}}
@@ -154,8 +171,11 @@ async def test_papers_photos_stats(api_env: dict[str, Any]) -> None:
     assert paper["abstract"] == "The sea shrank, sea" and paper["cited"] == 512
 
     photos = (await c.get("/api/research/photos", params={"q": "Aral"}, headers=auth())).json()
-    assert len(photos) == 1  # svg отброшен
+    assert [p["source"] for p in photos] == ["commons", "openverse", "openverse"]  # svg отброшен
     assert photos[0]["author"] == "Staecker" and photos[0]["license"] == "CC BY-SA 3.0"
+    assert photos[1]["url"] == "https://live.staticflickr.com/1/boats.jpg" and photos[1]["license"] == "CC BY-SA 2.0"
+    assert photos[2]["url"] == "https://api.openverse.org/v1/images/ov2/thumb/"  # чужой сайт — только уменьшенная копия
+    assert photos[2]["license"] == "CC0"
 
     st = (
         await c.get("/api/research/stats", params={"country": "uz", "indicator": "SP.POP.TOTL"}, headers=auth())
@@ -214,7 +234,7 @@ async def test_unsplash_photos_with_key(api_env: dict[str, Any]) -> None:
     assert (await c.get("/api/research/sources", headers=auth())).json()["unsplash"] is True
 
     photos = (await c.get("/api/research/photos", params={"q": "Aral"}, headers=auth())).json()
-    assert [p["source"] for p in photos] == ["unsplash", "commons"]
+    assert [p["source"] for p in photos] == ["unsplash", "commons", "openverse", "openverse"]
     u = photos[0]
     assert u["author"] == "Jane Doe" and u["license"] == "Unsplash" and u["ping"].endswith("/download")
 

@@ -305,6 +305,28 @@ def image_or_placeholder(ctx: Ctx, slide, x, y, w, h, spec: dict | None, dark_ov
     return pic
 
 
+# ---------- шапка: заголовок, по желанию на фото ----------
+BAND_H = 2.5
+
+
+def header(ctx: Ctx, s, d, size: float = 34, min_size: float = 26):
+    """Фон + надзаголовок + заголовок. Если у слайда есть `image` — шапка-фото во всю ширину,
+    заголовок белым поверх затемнения: так картинка по теме есть даже на слайде с графиком."""
+    t = ctx.theme
+    background(ctx, s)
+    img = d.get("image")
+    if img:
+        image_or_placeholder(ctx, s, 0, 0, W, BAND_H, {**img, "_uniform": True},
+                             dark_overlay=float(d.get("overlay_strength", 0.62)), caption=False)
+        if img.get("credit"):
+            add_text(ctx, s, W - M - 6, BAND_H - 0.38, 6, 0.3, img["credit"], size=9, color="#FFFFFF",
+                     align=PP_ALIGN.RIGHT, role="meta")
+    kicker(ctx, s, M, 0.75, 8, d.get("kicker", ""), color=t.accent2 if img else None)
+    # title_w — сузить заголовок, если справа в шапке логотип
+    add_text(ctx, s, M, 1.15, d.get("title_w", W - 2 * M), 1.3, d["title"], size=size, min_size=min_size,
+             family=t.title_font, weight=t.title_weight, spacing=1.0, role="title", color="#FFFFFF" if img else None)
+
+
 # ---------- макеты ----------
 def L_cover(ctx: Ctx, s, d):
     t = ctx.theme
@@ -341,10 +363,7 @@ def L_hook(ctx: Ctx, s, d):
 def L_bignum(ctx: Ctx, s, d):
     """Одна цифра + с чем сравнить + что это значит."""
     t = ctx.theme
-    background(ctx, s)
-    kicker(ctx, s, M, 0.75, 8, d.get("kicker", ""))
-    add_text(ctx, s, M, 1.15, W - 2 * M, 1.3, d["title"], size=36, min_size=26, family=t.title_font,
-             weight=t.title_weight, spacing=1.0, role="title")
+    header(ctx, s, d, size=36)
     cmp = d.get("compare")
     num_w = 6.4
     if cmp:
@@ -411,10 +430,7 @@ def _style_chart(ctx: Ctx, chart, colors: list[str], percent_labels: bool = Fals
 def L_chart(ctx: Ctx, s, d):
     """График: вывод в заголовке, подпись главной точки, пояснение справа."""
     t = ctx.theme
-    background(ctx, s)
-    kicker(ctx, s, M, 0.75, 8, d.get("kicker", ""))
-    add_text(ctx, s, M, 1.15, W - 2 * M, 1.3, d["title"], size=34, min_size=26, family=t.title_font,
-             weight=t.title_weight, spacing=1.0, role="title")
+    header(ctx, s, d, size=34)
     cd = CategoryChartData()
     cd.categories = d["categories"]
     for name, vals in d["series"]:
@@ -459,10 +475,7 @@ def L_chart(ctx: Ctx, s, d):
 def L_flow(ctx: Ctx, s, d):
     """Процесс/причина → следствие: шаги со стрелками, у каждого шага объяснение."""
     t = ctx.theme
-    background(ctx, s)
-    kicker(ctx, s, M, 0.75, 8, d.get("kicker", ""))
-    add_text(ctx, s, M, 1.15, W - 2 * M, 1.3, d["title"], size=34, min_size=26, family=t.title_font,
-             weight=t.title_weight, spacing=1.0, role="title")
+    header(ctx, s, d, size=34)
     steps = d["steps"]
     n = len(steps)
     gap = 0.55
@@ -537,10 +550,7 @@ def L_three(ctx: Ctx, s, d):
 
 def L_timeline(ctx: Ctx, s, d):
     t = ctx.theme
-    background(ctx, s)
-    kicker(ctx, s, M, 0.75, 8, d.get("kicker", ""))
-    add_text(ctx, s, M, 1.15, W - 2 * M, 1.3, d["title"], size=34, min_size=26, family=t.title_font,
-             weight=t.title_weight, spacing=1.0, role="title")
+    header(ctx, s, d, size=34)
     ev = d["events"]
     y = 3.55
     line(s, M, y, W - M, y, t.muted, 2)

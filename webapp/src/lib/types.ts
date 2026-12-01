@@ -353,7 +353,7 @@ export interface FoundPhoto {
   license: string;
   width: number;
   height: number;
-  source: "commons" | "unsplash";
+  source: "commons" | "unsplash" | "openverse";
   ping: string | null;
 }
 

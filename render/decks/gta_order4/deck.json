@@ -16,15 +16,15 @@
   {
    "layout": "photo",
    "image": {
-    "file": "carlyle.jpg",
-    "credit": "Фото: Radomianin, общественное достояние / Wikimedia Commons",
+    "file": "cover_gta6.jpg",
+    "credit": "Логотип GTA VI: Rockstar Games / Wikimedia Commons; фото: Radomianin, общественное достояние",
     "focus": [
      0.5,
      0.5
     ]
    },
    "overlay": "left",
-   "overlay_strength": 0.9,
+   "overlay_strength": 0.78,
    "kicker": "Игры · Бизнес · 19 ноября 2026",
    "title_box": [
     0.8,
@@ -52,10 +52,10 @@
     }
    ],
    "image": {
-    "file": "miami_wide.jpg",
-    "credit": "Фото: greyloch, CC BY-SA 2.0 / Wikimedia Commons",
+    "file": "miami_aerial.jpg",
+    "credit": "Фото: Carol M. Highsmith, CC0 / Openverse",
     "focus": [
-     0.55,
+     0.5,
      0.5
     ]
    },
@@ -66,9 +66,18 @@
    "kicker": "13 лет ожидания",
    "title": "Первый трейлер посмотрели больше 90 млн раз за сутки",
    "number": "90,4 млн",
-   "unit": "просмотров на YouTube за 24 часа — 5 декабря 2023 года",
+   "unit": "просмотров на YouTube за сутки (5.12.2023)",
    "text": "Это рекорд Книги Гиннесса для показа видеоигры. Между GTA V и GTA 6 прошло 13 лет — самый долгий перерыв в истории серии: те, кому в 2013-м было 10 лет, дождались игру студентами.",
-   "source": "AppGazers, 2026; BBC News, 20.11.2026"
+   "source": "AppGazers, 2026; BBC News, 20.11.2026",
+   "image": {
+    "file": "band_trailer.jpg",
+    "focus": [
+     0.5,
+     0.5
+    ]
+   },
+   "overlay_strength": 0.25,
+   "title_w": 9.3
   },
   {
    "layout": "timeline",
@@ -97,7 +106,16 @@
      "hot": true
     }
    ],
-   "source": "AppGazers, 2026; Rockstar Report, 28.11.2026"
+   "source": "AppGazers, 2026; Rockstar Report, 28.11.2026",
+   "image": {
+    "file": "band_series.jpg",
+    "focus": [
+     0.5,
+     0.5
+    ]
+   },
+   "overlay_strength": 0.25,
+   "title_w": 9.0
   },
   {
    "layout": "three",
@@ -129,20 +147,20 @@
   {
    "layout": "photo",
    "image": {
-    "file": "miami_wide.jpg",
-    "credit": "Фото: greyloch, CC BY-SA 2.0 / Wikimedia Commons",
+    "file": "police_wide.jpg",
+    "credit": "Фото: Melkom, CC BY-SA 3.0 / Wikimedia Commons",
     "focus": [
      0.5,
      0.5
     ]
    },
    "overlay": "left",
-   "overlay_strength": 0.93,
+   "overlay_strength": 0.6,
    "kicker": "Сюжет",
    "title_box": [
     0.8,
     0.7,
-    5.4
+    4.6
    ],
    "title_h": 1.3,
    "title_size": 28,
@@ -191,8 +209,17 @@
    "title": "32,5 млн копий купили, не увидев игру",
    "number": "32,5 млн",
    "unit": "копий продано до релиза — рекорд для всех платформ",
-   "text": "Sony и Microsoft сообщили, что это самая предзаказываемая игра в истории их магазинов. В день выхода средняя оценка критиков на Metacritic — 99 из 100.",
-   "source": "Rockstar Games через TheWrap, 20.11.2026; AppGazers, 2026"
+   "text": "Sony и Microsoft: самая предзаказываемая игра в истории их магазинов. Оценка критиков на Metacritic — 99 из 100.",
+   "source": "Rockstar Games через TheWrap, 20.11.2026; AppGazers, 2026",
+   "image": {
+    "file": "band_consoles.jpg",
+    "focus": [
+     0.5,
+     0.5
+    ]
+   },
+   "overlay_strength": 0.25,
+   "title_w": 7.5
   },
   {
    "layout": "chart",
@@ -222,7 +249,15 @@
    ],
    "callout": "$3,79 млрд",
    "text": "По данным Rockstar, это крупнейший запуск в истории развлечений.",
-   "source": "TheWrap и Wall Street Journal, 20.11.2026; CNN Business, 20.11.2026"
+   "source": "TheWrap и Wall Street Journal, 20.11.2026; CNN Business, 20.11.2026",
+   "image": {
+    "file": "cinema.jpg",
+    "credit": "Фото: Kleon3, CC BY-SA 4.0 / Wikimedia Commons",
+    "focus": [
+     0.5,
+     0.45
+    ]
+   }
   },
   {
    "layout": "three",
@@ -245,14 +280,22 @@
      "text": "Ещё не вышли онлайн-режим и версия для ПК — как у GTA V, они принесут основной доход."
     }
    ],
-   "source": "BBC News, 20.11.2026; AppGazers; TheWrap, 20.11.2026"
+   "source": "BBC News, 20.11.2026; AppGazers; TheWrap, 20.11.2026",
+   "image": {
+    "file": "rockstar_e3.jpg",
+    "credit": ""
+   }
   },
   {
    "layout": "end",
    "title": "Игры стали больше кино — и по деньгам, и по вниманию",
    "question": "Почему миллионы людей платят заранее почти 1 млн сумов за игру, которую ещё не видели?",
    "image": {
-    "file": "carlyle.jpg"
+    "file": "miami_wide.jpg",
+    "focus": [
+     0.5,
+     0.5
+    ]
    }
   },
   {
@@ -268,10 +311,14 @@
     "AppGazers — GTA 6 Revenue & Sales Tracker; Rockstar Report, 28.11.2026"
    ],
    "images": [
+    "Логотипы GTA VI, GTA, Rockstar, PlayStation 5, Xbox Series X|S — товарные знаки владельцев; файлы Wikimedia Commons (общественное достояние), использованы для узнаваемости",
     "The Carlyle, Майами-Бич: Radomianin, общественное достояние",
-    "Майами ночью: greyloch, CC BY-SA 2.0",
-    "DualSense: Chris Woodrich, CC BY-SA 4.0",
-    "Все фото — Wikimedia Commons. Официальные арты, логотипы и персонажи Rockstar не использованы"
+    "Майами: greyloch, CC BY-SA 2.0",
+    "Майами-Бич сверху: Carol M. Highsmith, CC0",
+    "Полиция Майами: Melkom, CC BY-SA 3.0",
+    "Кинотеатр Lumière: Kleon3, CC BY-SA 4.0",
+    "Автобусы Rockstar на E3 2005: Cian Ginty, CC BY 2.0",
+    "DualSense: Chris Woodrich, CC BY-SA 4.0"
    ]
   }
  ]

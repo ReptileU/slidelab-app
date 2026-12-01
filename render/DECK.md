@@ -21,6 +21,26 @@
 — файл в `assets/`; `focus` — какая точка кадра важна при обрезке (0..1). Без файла движок ставит заглушку
 и пишет предупреждение «Нет фото». `credit` печатается на слайде — у каждого чужого фото он обязателен.
 
+### Правило картинок (обязательно)
+
+- **Картинка на каждом слайде**, кроме `sources`. Картинка показывает то, о чём именно этот слайд:
+  слайд про трейлер — кадр/карточка трейлера, про консоли — логотипы PS5 и Xbox, про сюжет — сцена из сюжета,
+  про деньги и кино — кинотеатр. Одна и та же картинка — максимум на двух слайдах.
+- **Обложка сразу говорит тему.** Для игры, фильма, бренда, компании — их официальный логотип/заставка
+  (на Wikimedia Commons логотипы часто лежат как общественное достояние: ищите «<название> logo»).
+  Логотип с прозрачным фоном не ставьте «как фото» — соберите картинку: фото/градиент в цветах темы +
+  логотип справа (слева останется место под заголовок). Пример — `decks/gta_order4/assets/cover_gta6.jpg`.
+- **Бренды можно** там, где они по делу (логотип игры, консоли, компании, сервиса), — ради узнаваемости;
+  в `sources` строкой: «логотипы — товарные знаки владельцев».
+- У `bignum`, `chart`, `flow`, `timeline` есть фото-шапка: `image` → фото во всю ширину сверху (2,5″),
+  заголовок белым поверх. `overlay_strength` — затемнение шапки (0,62 по умолчанию; для собранной картинки
+  с логотипом — 0,25). `title_w` — сузить заголовок, если справа в шапке логотип (обычно 7,5–9).
+- Где искать (по порядку): Wikimedia Commons (документальные фото и логотипы) → Openverse
+  `https://api.openverse.org/v1/images/?q=…&license_type=commercial` (CC-фото со всего интернета, вместо
+  «Google Картинок»: там почти всё под авторским правом) → Unsplash (атмосфера) → Higgsfield (только
+  атмосфера, без реальных людей и чужих персонажей). Wikimedia ограничивает частоту: качайте уменьшенные
+  копии стандартных размеров (`…/thumb/…/960px-…`, `1920px-…`) с паузой 5–15 с.
+
 ## Макеты (`layout`)
 
 | layout | для чего | поля |
@@ -28,13 +48,13 @@
 | `cover` | титул: фото на весь слайд, крупный заголовок | `title`, `subtitle`, `kicker`, `image`, `plate` |
 | `photo` | фото на весь слайд + текст сбоку/сверху, метки на фото | `image`, `title`, `kicker`, `text`, `overlay` (`left`/`top`/`none`), `overlay_strength`, `title_box` [x,y,w], `title_h`, `title_size`, `text_box` [x,y,w,h], `text_size`, `pins`, `plate`, `plate_xy`, `page`, `source` |
 | `hook` | короткий цепляющий факт на фото | `title`, `text`, `kicker`, `image` |
-| `bignum` | одна большая цифра | `number`, `unit`, `title`, `text`, `kicker`, `source`, `compare` {`a_label`,`a_value`,`b_label`,`b_value`,`note`} |
-| `chart` | график из данных | `kind` (`bar`/`hbar`/`line`/`pie`), `categories`, `series` [["Название", [числа]]], `fmt` ("0", "0.0"), `highlight` [индексы], `callout`, `text`, `title`, `kicker`, `source` |
-| `flow` | шаги процесса | `steps` [{`value`,`label`,`text`}], `title`, `kicker`, `source` |
+| `bignum` | одна большая цифра | `number`, `unit`, `title`, `text`, `kicker`, `source`, `compare` {`a_label`,`a_value`,`b_label`,`b_value`,`note`}, `image` (шапка), `title_w` |
+| `chart` | график из данных | `kind` (`bar`/`hbar`/`line`/`pie`), `categories`, `series` [["Название", [числа]]], `fmt` ("0", "0.0"), `highlight` [индексы], `callout`, `text`, `title`, `kicker`, `source`, `image` (шапка), `title_w` |
+| `flow` | шаги процесса | `steps` [{`value`,`label`,`text`}], `title`, `kicker`, `source`, `image` (шапка), `title_w` |
 | `story` | фото + рассказ + 2 факта | `image`, `title`, `text`, `facts` [{`value`,`label`}], `kicker`, `source` |
 | `split` | текст слева, фото справа, 2 факта | то же, что `story` |
 | `three` | три карточки с цифрами | `items` [{`value`,`label`,`text`}] ×3, `image` (фон), `title`, `kicker`, `source` |
-| `timeline` | хронология | `events` [{`year`,`label`,`text`,`hot`}], `title`, `kicker`, `source` |
+| `timeline` | хронология | `events` [{`year`,`label`,`text`,`hot`}], `title`, `kicker`, `source`, `image` (шапка), `title_w` |
 | `end` | финал: вывод + вопрос | `title`, `question`, `image`, `kicker` |
 | `sources` | последний слайд | `texts` [источники], `images` [авторы фото и лицензии] |
 
