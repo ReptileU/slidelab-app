@@ -74,6 +74,11 @@ class Settings(BaseSettings):
     # --- Сторож заказов ---
     stuck_hours: float = 3
 
+    # --- Дизайнер на Claude API: заказ уходит в работу сразу, как пришёл (пусто — выключено) ---
+    anthropic_api_key: SecretStr | None = None
+    designer_model: str = "claude-opus-5-5"
+    designer_kinds: str = "cover,deck,edit"  # что делать автоматически: обложки, презентации, правки
+
     @field_validator("manager_ids", "api_cors_origins", mode="before")
     @classmethod
     def _split_csv(cls, value: object) -> object:

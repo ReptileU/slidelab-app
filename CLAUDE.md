@@ -17,7 +17,8 @@ Telegram-бот + мини-приложение (React) для заказа пр
 | Баллы, кейсы, призы и шансы | `core/services/points.py` |
 | Пригласить друга, приветственный кейс | `core/services/referrals.py` |
 | Подарки | `core/services/gifts.py` |
-| Автоматическая работа над заказом (API для дизайнера) | `core/services/pipeline.py` |
+| Конвейер заказа (папка orders/<id>: brief, review) | `core/services/pipeline.py` |
+| Дизайнер на Claude API (сам делает обложку/презентацию/правки сразу после заказа) | `designer/`: `rules.md` — правила дизайна (промпт), `agent.py` — цикл с моделью, `render.py` — HTML → PNG/PDF/PPTX, `photos.py` — фото Wikimedia, `worker.py` — берёт заказы |
 | Тексты бота (ru/uz/en) | `core/i18n/` |
 | API для мини-приложения | `api/routes/` (orders, me, packages, catalog, gifts, support) |
 | Команды и кнопки клиента в боте | `bot/routers/` (start, order, orders, payments, support) |

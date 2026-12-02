@@ -18,6 +18,10 @@ dependencies = [
     "structlog>=24.1",
     "pypdfium2>=4.30",
     "pillow>=10",
+    "anthropic>=2.16",
+    "playwright==1.63.0",
+    "python-pptx>=1.0",
+    "pypdf>=5",
 ]
 
 [dependency-groups]
@@ -54,6 +58,9 @@ ignore = ["RUF001", "RUF002", "RUF003"]  # кириллица в строках 
 # Тексты интерфейса и FAQ — длинные строки здесь нормальны
 "src/slidelab/core/i18n/*.py" = ["E501"]
 "src/slidelab/core/seed_faq.py" = ["E501"]
+# Дизайнер: длинные строки промптов и JS-проверок вёрстки
+"src/slidelab/designer/*.py" = ["E501", "ASYNC240"]
+"tests/test_designer.py" = ["E501", "ASYNC240"]
 "src/slidelab/core/seed_showcase.py" = ["E501"]
 # Перенесён из прежнего бота как есть
 "src/slidelab/bot/publisher.py" = ["SIM105", "SIM117", "RUF005", "B007"]

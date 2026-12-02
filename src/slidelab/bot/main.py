@@ -30,6 +30,7 @@ from slidelab.bot.middlewares import ContextMiddleware, DbSessionMiddleware, Ser
 from slidelab.bot.routers import build_router
 from slidelab.config import Settings, get_settings
 from slidelab.core.db import make_engine, make_sessionmaker
+from slidelab.designer import worker as designer_worker
 from slidelab.telegram import app_link, premium
 from slidelab.telegram.widgets import service as widgets
 from slidelab.telegram.widgets.dispatch import WidgetDispatcher
@@ -193,6 +194,8 @@ def start_background(bot: Bot, dp: Dispatcher, settings: Settings) -> list["asyn
     ]
     if settings.admin_id and settings.channel:
         jobs.append(asyncio.create_task(publisher.loop(bot)))
+    if designer_worker.enabled(settings):  # ключ Claude API задан — заказы делаются сразу, без расписания
+        jobs.append(asyncio.create_task(designer_worker.watch_orders(sm, settings)))
     return jobs
 
 
