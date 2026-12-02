@@ -74,6 +74,14 @@ async def test_orders_through_mcp(tmp_path: Path, order: Path) -> None:
         bad = await tool(c, url, "read_file", order_id=5, path="../6/status.json")
         assert "error" in bad
         assert (await tool(c, url, "claim_order", order_id=5))["ok"]
+        # презентация на 5 МБ: в base64 это ~6,7 МБ — больше лимита библиотеки MCP по умолчанию (4 МБ)
+        import base64
+
+        big = base64.b64encode(b"x" * 5 * 1024 * 1024).decode()
+        args = {"order_id": 5, "name": "Тема.pptx", "content_base64": big}
+        res = (await call(c, url, "tools/call", {"name": "put_review_file", "arguments": args}))["result"]
+        assert not res.get("isError"), res
+        assert (order / "review" / "Тема.pptx").stat().st_size == 5 * 1024 * 1024
         await tool(c, url, "save_work", order_id=5, work={"canva_design_id": "DAx"})
         await tool(
             c, url, "submit_result", order_id=5, kind="cover", message="Готово",

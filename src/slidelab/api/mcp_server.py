@@ -241,6 +241,8 @@ class LazyMCP:
             json_response=True,
             transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
             host="0.0.0.0",
+            # файл до MAX_WRITE приходит в base64 (+33%) внутри JSON — лимит библиотеки по умолчанию меньше
+            max_request_body_size=MAX_WRITE * 4 // 3 + 1024 * 1024,
         )
         self.server = server
         self._ready: asyncio.Event | None = None
