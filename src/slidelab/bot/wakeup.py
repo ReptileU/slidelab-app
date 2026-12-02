@@ -7,6 +7,9 @@
 
 Будим, когда заказ впервые попал в cover_todo / deck_todo / edit_todo, и повторно — если за REPEAT
 его так и не взяли (claim.json) и не сдали (review.json / failed.json): за запуск задача делает ≤ 2 заказов.
+
+Если позвать задачу нельзя (нет ключей в Render, ошибка API) — бот ОДИН раз на заказ и стадию пишет об этом
+в чат команды, чтобы заказ не лежал молча.
 """
 
 import asyncio
@@ -35,12 +38,16 @@ class Waker:
         settings: Settings,
         fire: Callable[[str], Awaitable[bool]] | None = None,
         now: Callable[[], datetime] | None = None,
+        alert: Callable[[str], Awaitable[object]] | None = None,
     ) -> None:
         self.settings = settings
         self.pipeline = Pipeline(settings.work_dir)
         self.fire = fire or self._post
         self.now = now or utcnow
         self.seen: dict[tuple[int, str], datetime] = {}  # (заказ, стадия) → когда будили последний раз
+        self.alert = alert
+        self.alerted: set[tuple[int, str]] = set()  # о каких (заказ, стадия) уже сказали команде
+        self.error = ""  # почему не получилось позвать задачу в последний раз
 
     def _busy(self, order_id: int) -> bool:
         rv = self.pipeline.dir(order_id) / "review"
@@ -62,13 +69,28 @@ class Waker:
         live = {(o.id, o.stage.value) for o in orders.values() if o.stage is not None}
         for key in [k for k in self.seen if k not in live]:
             del self.seen[key]
+        self.alerted &= live
         if not due:
             return []
+        self.error = ""
         if await self.fire(self._text(due)):
             for key in due:
                 self.seen[key] = now
+                self.alerted.discard(key)
             return [i for i, _ in due]
+        await self._warn([k for k in due if k not in self.alerted])
         return []
+
+    async def _warn(self, keys: list[tuple[int, str]]) -> None:
+        if not keys or self.alert is None:
+            return
+        self.alerted.update(keys)
+        orders = ", ".join(f"#{i} ({stage})" for i, stage in keys)
+        why = self.error or "задача-дизайнер не ответила"
+        await self.alert(
+            f"⚠️ Заказ {orders} ждёт дизайнера, но бот не смог его позвать: {why}.\n"
+            "Бот будет пробовать снова каждые 15 секунд и напишет ещё раз, если заказ снова застрянет."
+        )
 
     def _text(self, due: list[tuple[int, str]]) -> str:
         """Номера, стадии и адрес коннектора SlideLab (MCP) — им задача работает с заказами, даже если коннектор
@@ -86,6 +108,9 @@ class Waker:
     async def _post(self, text: str) -> bool:
         s = self.settings
         if not s.routine_fire_url or not s.routine_fire_token:
+            self.error = (
+                "в Render не заданы ROUTINE_FIRE_URL и ROUTINE_FIRE_TOKEN (claude.ai/code/routines → задача → API)"
+            )
             return False
         headers = {
             "Authorization": f"Bearer {s.routine_fire_token.get_secret_value()}",
@@ -100,16 +125,24 @@ class Waker:
             ):
                 if r.status >= 300:
                     log.warning("Задача-дизайнер не запустилась: %s %s", r.status, (await r.text())[:300])
+                    self.error = f"API задач ответил {r.status}" + (
+                        " — проверьте ROUTINE_FIRE_TOKEN" if r.status in (401, 403) else ""
+                    )
                     return False
                 log.info("Задача-дизайнер запущена")
                 return True
-        except (aiohttp.ClientError, TimeoutError):
+        except (aiohttp.ClientError, TimeoutError) as e:
             log.exception("Задача-дизайнер не запустилась")
+            self.error = f"сеть: {type(e).__name__}"
             return False
 
 
-async def loop(sessionmaker: async_sessionmaker[AsyncSession], settings: Settings) -> None:
-    waker = Waker(settings)
+async def loop(
+    sessionmaker: async_sessionmaker[AsyncSession],
+    settings: Settings,
+    alert: Callable[[str], Awaitable[object]] | None = None,
+) -> None:
+    waker = Waker(settings, alert=alert)
     while True:
         await asyncio.sleep(EVERY)
         try:

@@ -195,8 +195,14 @@ def start_background(bot: Bot, dp: Dispatcher, settings: Settings) -> list["asyn
     ]
     if settings.admin_id and settings.channel:
         jobs.append(asyncio.create_task(publisher.loop(bot)))
-    if settings.routine_fire_url and settings.routine_fire_token:
-        jobs.append(asyncio.create_task(wakeup.loop(sm, settings)))
+    if settings.pipeline_key:  # без ключей задачи будильник всё равно работает — чтобы сказать команде, что заказ ждёт
+
+        async def alert(text: str) -> None:
+            if settings.staff_chat_id is not None:
+                with contextlib.suppress(Exception):
+                    await bot.send_message(settings.staff_chat_id, text)
+
+        jobs.append(asyncio.create_task(wakeup.loop(sm, settings, alert=alert)))
     return jobs
 
 

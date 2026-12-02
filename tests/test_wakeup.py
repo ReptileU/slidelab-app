@@ -71,3 +71,24 @@ async def test_failed_fire_retries_next_check(
     assert await waker.check(session) == []
     clock.advance(seconds=15)
     assert await waker.check(session) == [order.id]
+
+
+async def test_tells_staff_once_when_cannot_wake(
+    session: AsyncSession, clock: FakeClock, make_user: Callable[..., Any], tmp_path: Path
+) -> None:
+    alerts: list[str] = []
+
+    async def alert(text: str) -> None:
+        alerts.append(text)
+
+    order = await new_order(session, clock, make_user)
+    await session.commit()
+    s = settings(tmp_path)
+    s.routine_fire_url = None  # ключи задачи не заданы в Render
+    waker = Waker(s, now=clock, alert=alert)
+    assert await waker.check(session) == []
+    assert len(alerts) == 1 and f"#{order.id} (cover_todo)" in alerts[0] and "ROUTINE_FIRE_URL" in alerts[0]
+    assert "tok" not in alerts[0]
+    clock.advance(seconds=15)
+    assert await waker.check(session) == []
+    assert len(alerts) == 1  # не спамим каждые 15 секунд
