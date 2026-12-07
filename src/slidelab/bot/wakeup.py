@@ -8,7 +8,7 @@
 Будим, когда заказ впервые попал в cover_todo / deck_todo / edit_todo, и повторно — если за REPEAT
 его так и не взяли (claim.json) и не сдали (review.json / failed.json): за запуск задача делает ≤ 2 заказов.
 
-Если позвать задачу нельзя (нет ключей в Render, ошибка API) — бот ОДИН раз на заказ и стадию пишет об этом
+Если позвать задачу нельзя (нет ключей в настройках бота, ошибка API) — бот ОДИН раз на заказ и стадию пишет об этом
 в чат команды, чтобы заказ не лежал молча.
 """
 
@@ -109,7 +109,7 @@ class Waker:
         s = self.settings
         if not s.routine_fire_url or not s.routine_fire_token:
             self.error = (
-                "в Render не заданы ROUTINE_FIRE_URL и ROUTINE_FIRE_TOKEN (claude.ai/code/routines → задача → API)"
+                "не заданы ROUTINE_FIRE_URL и ROUTINE_FIRE_TOKEN в настройках бота (claude.ai/code/routines → задача → API)"
             )
             return False
         headers = {
