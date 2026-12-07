@@ -103,10 +103,12 @@ button.cell:active { background: var(--fill); transition-duration: 0s; }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 .cell-icon svg { width: 18px; height: 18px; }
-.cell-body { flex: 1; min-width: 0; }
+.cell-body { flex: 1 1 auto; min-width: 0; }
+/* значение справа сжимается (с «…») раньше, чем название ломается посреди слова */
+.cell-title { overflow-wrap: normal; word-break: normal; }
 .cell-title { font-size: 17px; line-height: 22px; }
 .cell-subtitle { font-size: 13px; line-height: 18px; color: var(--secondary); margin-top: 1px; }
-.cell-value { color: var(--secondary); font-size: 17px; white-space: nowrap; }
+.cell-value { color: var(--secondary); font-size: 17px; white-space: nowrap; flex: 0 4 auto; min-width: 0; margin-left: 8px; overflow: hidden; text-overflow: ellipsis; }
 .cell-chevron { color: var(--tertiary); flex: 0 0 auto; width: 14px; height: 14px; }
 .cell-check { color: var(--accent); width: 20px; height: 20px; flex: 0 0 auto; animation: pop 0.4s var(--spring); }
 .cell.disabled { opacity: 0.4; pointer-events: none; }

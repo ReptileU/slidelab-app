@@ -22,6 +22,7 @@ dependencies = [
     "playwright==1.63.0",
     "python-pptx>=1.0",
     "pypdf>=5",
+    "mcp>=2.3,<3",  # коннектор SlideLab для Claude (api/mcp_server.py)
 ]
 
 [dependency-groups]

@@ -74,7 +74,12 @@ async def has_orders(session: AsyncSession, user_id: int) -> bool:
     Короткая заявка на бесплатную обложку, пока её не дооформили, заказом не считается —
     скидка на первую презентацию за клиентом остаётся."""
     stmt = select(
-        exists().where(Order.user_id == user_id, Order.status != OrderStatus.CANCELLED, Order.quick.is_(False))
+        exists().where(
+            Order.user_id == user_id,
+            Order.status != OrderStatus.CANCELLED,
+            Order.quick.is_(False),
+            Order.is_test.is_(False),  # тестовые заказы команды не отнимают скидку новичка
+        )
     )
     return bool(await session.scalar(stmt))
 

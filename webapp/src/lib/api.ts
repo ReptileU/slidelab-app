@@ -1,5 +1,5 @@
 import { initData } from "./tg";
-import type { QuickCover, BuyPlan, PointsBoxKey, PointsInfo, PointsResult, Referrals, Catalog, Gift, Invoice, Lang, LuckyInfo, LuckyPrize, Me, Order, OrderDraft, Quote, SlideMark } from "./types";
+import type { Credits, Fact, FoundPhoto, Paper, ResearchPlan, ResearchSources, Stats, Video, Deck, DeckAsset, DeckBrief, DeckSlide, DeckVersion, QuickCover, BuyPlan, PointsBoxKey, PointsInfo, PointsResult, Referrals, Catalog, Gift, Invoice, Lang, LuckyInfo, LuckyPrize, Me, Order, OrderDraft, Quote, SlideMark } from "./types";
 
 /** Отправленный отзыв клиента — показываем в профиле, его можно отозвать. */
 export interface MyReview {
@@ -24,18 +24,70 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (initData) headers.set("Authorization", `tma ${initData}`);
   if (init.body) headers.set("Content-Type", "application/json");
-  const res = await fetch(`./api${path}`, { ...init, headers });
+  // Сервер не ответил за минуту (облако просыпалось, оборвалась связь) — не крутимся вечно, а даём повторить.
+  // Повтор заказа безопасен: тот же Idempotency-Key, второго заказа не будет.
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 60_000);
+  let res: Response;
+  try {
+    res = await fetch(`./api${path}`, { ...init, headers, signal: init.signal ?? ctrl.signal });
+  } catch {
+    throw new ApiError(0, "network", "Нет ответа от сервера. Проверьте интернет и нажмите ещё раз.");
+  } finally {
+    clearTimeout(timer);
+  }
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     // 422 от FastAPI — список ошибок полей; клиенту понятнее общий текст, чем техническое описание
     const detail = typeof body.detail === "string" ? body.detail : res.statusText || `HTTP ${res.status}`;
     throw new ApiError(res.status, body.code ?? "http", detail);
   }
+  if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }
 
 const post = <T>(path: string, body?: unknown, headers?: HeadersInit) =>
   request<T>(path, { method: "POST", body: body === undefined ? undefined : JSON.stringify(body), headers });
+
+const put = <T>(path: string, body: unknown) => request<T>(path, { method: "PUT", body: JSON.stringify(body) });
+const patch = <T>(path: string, body: unknown) => request<T>(path, { method: "PATCH", body: JSON.stringify(body) });
+const del = <T>(path: string) => request<T>(path, { method: "DELETE" });
+
+/** Конструктор презентаций: каждое изменение — с версией, ответ — новая версия. */
+export const decksApi = {
+  list: () => request<DeckBrief[]>("/decks"),
+  create: (title: string) => post<Deck>("/decks", { title }),
+  get: (id: number) => request<Deck>(`/decks/${id}`),
+  remove: (id: number) => del<void>(`/decks/${id}`),
+  rename: (id: number, version: number, title: string) => patch<DeckVersion>(`/decks/${id}`, { version, title }),
+  saveSlide: (id: number, version: number, slide: DeckSlide) =>
+    put<DeckVersion>(`/decks/${id}/slides/${slide.id}`, { version, slide }),
+  insertSlide: (id: number, version: number, slide: DeckSlide, after: string | null) =>
+    post<DeckVersion>(`/decks/${id}/slides`, { version, slide, after }),
+  deleteSlide: (id: number, version: number, slideId: string) =>
+    del<DeckVersion>(`/decks/${id}/slides/${slideId}?version=${version}`),
+  reorder: (id: number, version: number, order: string[]) => put<DeckVersion>(`/decks/${id}/order`, { version, order }),
+  assets: (id: number) => request<DeckAsset[]>(`/decks/${id}/assets`),
+  upload: (id: number, data: string, kind: DeckAsset["kind"] = "image") =>
+    post<DeckAsset>(`/decks/${id}/assets`, { data, kind }),
+  credits: () => request<Credits>("/credits"),
+  /** Адрес картинки с сервера — относительный, от корня API. */
+  assetSrc: (url: string) => `.${url}`,
+};
+
+/** Помощник конструктора: бесплатные открытые источники. */
+export const researchApi = {
+  sources: () => request<ResearchSources>("/research/sources"),
+  facts: (q: string, lang: string) => request<Fact[]>(`/research/facts?${new URLSearchParams({ q, lang })}`),
+  plan: (q: string, lang: string) => request<ResearchPlan | null>(`/research/plan?${new URLSearchParams({ q, lang })}`),
+  papers: (q: string) => request<Paper[]>(`/research/papers?${new URLSearchParams({ q })}`),
+  photos: (q: string) => request<FoundPhoto[]>(`/research/photos?${new URLSearchParams({ q })}`),
+  stats: (country: string, indicator: string, lang: string) =>
+    request<Stats>(`/research/stats?${new URLSearchParams({ country, indicator, lang })}`),
+  videos: (q: string, lang: string) => request<Video[]>(`/research/videos?${new URLSearchParams({ q, lang })}`),
+  addPhoto: (deckId: number, url: string, ping: string | null = null) =>
+    post<DeckAsset>(`/research/decks/${deckId}/photo`, { url, ping }),
+};
 
 export const api = {
   me: () => request<Me>("/me"),

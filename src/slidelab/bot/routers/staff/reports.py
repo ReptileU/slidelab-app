@@ -39,7 +39,12 @@ async def cmd_stats(message: Message, session: AsyncSession) -> None:
     lines = ["<b>Статистика</b>"]
     for days in (7, 30):
         since = now - timedelta(days=days)
-        created = await session.scalar(select(func.count(Order.id)).where(Order.created_at >= since)) or 0
+        created = (
+            await session.scalar(
+                select(func.count(Order.id)).where(Order.created_at >= since, Order.is_test.is_(False))
+            )
+            or 0
+        )
         covers = await _reached(session, OrderStatus.COVER, since)
         started = await _reached(session, OrderStatus.WORK, since)
         uzs = await _revenue(session, since, "UZS")
@@ -54,8 +59,10 @@ async def cmd_stats(message: Message, session: AsyncSession) -> None:
 
 
 async def _reached(session: AsyncSession, status: OrderStatus, since: datetime) -> int:
-    stmt = select(func.count(func.distinct(OrderEvent.order_id))).where(
-        OrderEvent.to_status == status, OrderEvent.created_at >= since
+    stmt = (
+        select(func.count(func.distinct(OrderEvent.order_id)))
+        .join(Order, Order.id == OrderEvent.order_id)
+        .where(OrderEvent.to_status == status, OrderEvent.created_at >= since, Order.is_test.is_(False))
     )
     return int(await session.scalar(stmt) or 0)
 

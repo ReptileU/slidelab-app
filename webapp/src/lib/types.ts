@@ -55,6 +55,7 @@ export interface Package {
 
 export interface Me {
   id: number;
+  is_staff?: boolean; // админ или менеджер: в анкете есть «Тестовый заказ»
   first_name: string;
   username: string | null;
   photo_url: string | null;
@@ -142,6 +143,7 @@ export interface OrderDraft {
   extra_text: boolean;
   extra_notes: boolean;
   need_humor: boolean;
+  test?: boolean; // тестовый заказ команды
   title_author?: string | null;
   title_group?: string | null;
   title_teacher?: string | null;
@@ -228,4 +230,146 @@ export interface QuickCover {
   style_key: string | null;
   template_url: string | null;
   title_author: string | null;
+}
+
+// --- Конструктор презентаций (схема — src/slidelab/core/services/decks.py) ---
+
+export type AnimPreset = "none" | "fade" | "fade-up" | "zoom" | "slide-left" | "grow";
+
+export interface DeckBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface DeckElement {
+  id: string;
+  type: "text" | "image" | "chart" | "shape" | "icon" | "flag";
+  box: DeckBox;
+  role?: "title" | "subtitle" | "body" | "caption" | "number" | "quote";
+  text?: string;
+  style?: { size?: number; weight?: number; align?: "left" | "center" | "right"; color?: string; italic?: boolean };
+  asset_id?: number;
+  fit?: "cover" | "contain";
+  chart?: {
+    kind: "bar" | "line" | "pie" | "donut";
+    labels: string[];
+    series: { name: string; values: number[] }[];
+    unit?: string;
+    legend?: boolean;
+  };
+  shape?: "rect" | "round" | "circle" | "line" | "arrow";
+  fill?: string;
+  anim?: { preset: AnimPreset; delay?: number; trigger?: "slide" | "click" };
+}
+
+export interface DeckSlide {
+  id: string;
+  layout: string;
+  bg?: string;
+  bg_asset_id?: number;
+  notes?: string;
+  elements: DeckElement[];
+}
+
+export interface DeckTheme {
+  palette: { bg: string; fg: string; accent: string; muted: string };
+  fonts: { head: string; body: string };
+}
+
+export interface DeckBrief {
+  id: number;
+  title: string;
+  lang: Lang;
+  status: "draft" | "exported";
+  slides: number;
+  updated_at: string;
+}
+
+export interface Deck extends DeckBrief {
+  version: number;
+  body: { v: 1; theme: DeckTheme; slides: DeckSlide[] };
+}
+
+export interface DeckVersion {
+  id: number;
+  version: number;
+  updated_at: string;
+}
+
+export interface DeckAsset {
+  id: number;
+  kind: "image" | "logo" | "background";
+  width: number;
+  height: number;
+  bytes: number;
+  url: string;
+}
+
+export interface Credits {
+  balance: number;
+  daily_cap: number;
+  costs: Record<string, number>;
+}
+
+// --- Помощник конструктора (src/slidelab/core/services/research.py) ---
+
+export interface ResearchSources {
+  videos: boolean;
+  unsplash: boolean;
+  indicators: Record<string, string>;
+}
+
+export interface Fact {
+  title: string;
+  text: string;
+  url: string;
+  image: string | null;
+}
+
+export interface ResearchPlan {
+  source_title: string;
+  url: string;
+  items: { title: string; level: number }[];
+  history: string[];
+}
+
+export interface Paper {
+  title: string;
+  year: number | null;
+  authors: string;
+  cited: number;
+  url: string;
+  abstract: string;
+}
+
+export interface FoundPhoto {
+  title: string;
+  thumb: string;
+  url: string;
+  page: string;
+  author: string;
+  license: string;
+  width: number;
+  height: number;
+  source: "commons" | "unsplash" | "openverse";
+  ping: string | null;
+}
+
+export interface Stats {
+  country: string;
+  indicator: string;
+  label: string;
+  labels: string[];
+  values: number[];
+  url: string;
+}
+
+export interface Video {
+  title: string;
+  channel: string;
+  url: string;
+  thumb: string;
+  published: string;
 }

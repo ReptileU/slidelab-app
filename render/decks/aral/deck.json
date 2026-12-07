@@ -1,0 +1,525 @@
+{
+ "title": "Аральское море",
+ "theme": {
+  "bg": "#F2EBE0",
+  "ink": "#2A211A",
+  "muted": "#8A7E70",
+  "accent": "#B4532A",
+  "accent2": "#3A8C88",
+  "paper": "#E6DCCB",
+  "dark": "#1D1915",
+  "on_dark": "#F6F1E8"
+ },
+ "slides": [
+  {
+   "layout": "photo",
+   "image": {
+    "file": "ships_zwegers.jpg",
+    "credit": "Фото: Arian Zwegers, CC BY 2.0 / Wikimedia Commons"
+   },
+   "overlay": "none",
+   "ink": "#2A211A",
+   "hi": "#B4532A",
+   "kicker": "Экология · Центральная Азия",
+   "title_box": [
+    7.25,
+    0.45,
+    5.3
+   ],
+   "title_h": 2.3,
+   "title_size": 38,
+   "title": "Аральское море: как исчезло одно из крупнейших озёр мира",
+   "plate": {
+    "Выполнил": "Тимур Губайдуллин",
+    "Группа": "IH-25"
+   },
+   "plate_xy": [
+    9.3,
+    5.6
+   ],
+   "page": false,
+   "pins": []
+  },
+  {
+   "layout": "photo",
+   "image": {
+    "file": "ships_santa.jpg",
+    "credit": "Фото: Santacruzshores, CC BY-SA 3.0 / Wikimedia Commons"
+   },
+   "overlay": "left",
+   "overlay_strength": 0.92,
+   "kicker": "Муйнак, Каракалпакстан",
+   "title_box": [
+    0.8,
+    0.8,
+    5.6
+   ],
+   "title_h": 2.3,
+   "title_size": 36,
+   "title": "Здесь был порт. Теперь корабли стоят в пустыне",
+   "text": "В 1958 году местный завод выпустил 21 млн банок рыбных консервов. В 1990-м он закрылся: море ушло.",
+   "text_box": [
+    0.8,
+    3.5,
+    5.2,
+    1.5
+   ],
+   "arrows": [
+    {
+     "x1": 0.62,
+     "y1": 0.78,
+     "x2": 0.86,
+     "y2": 0.12,
+     "lx": 0.79,
+     "ly": 0.42,
+     "w": 2.9,
+     "label": "до воды — больше 100 км",
+     "size": 20
+    }
+   ],
+   "pins": []
+  },
+  {
+   "layout": "bignum",
+   "kicker": "Каким было море",
+   "title": "В 1960 году Арал был больше двух Бельгий",
+   "number": "67 500",
+   "unit": "км² — площадь моря в 1960 году",
+   "text": "Это было четвёртое по величине озеро планеты. Его называли морем: волны, острова, порты и рыбный промысел на всю страну.",
+   "compare": {
+    "a_label": "Арал, 1960",
+    "a_value": 67500,
+    "b_label": "Бельгия\n30 500 км²",
+    "b_value": 30500,
+    "note": "Квадраты в масштабе площади"
+   },
+   "source": "Plotnikov, Micklin и др., «The Aral Sea: A Story of Devastation and Partial Recovery», 2020",
+   "notes": "Площадь Бельгии — для масштаба. Арал больше её в 2,2 раза."
+  },
+  {
+   "layout": "photo",
+   "image": {
+    "file": "aralkum_sunrise.jpg",
+    "credit": "Фото: NatalieChunina, CC BY-SA 4.0 / Wikimedia Commons"
+   },
+   "overlay": "uniform",
+   "overlay_strength": 0.55,
+   "kicker": "Как море сжималось",
+   "title_box": [
+    0.8,
+    0.55,
+    11.7
+   ],
+   "title_h": 0.9,
+   "title": "За 54 года море потеряло 90% площади",
+   "bars": {
+    "x0": 0.08,
+    "x1": 0.95,
+    "base": 0.86,
+    "top": 0.36,
+    "width": 0.5,
+    "alpha": 0.4,
+    "items": [
+     {
+      "label": "1960",
+      "value": 67.5,
+      "fmt": "67 500"
+     },
+     {
+      "label": "1971",
+      "value": 60.2,
+      "fmt": "60 200"
+     },
+     {
+      "label": "1976",
+      "value": 55.7,
+      "fmt": "55 700"
+     },
+     {
+      "label": "1989",
+      "value": 39.7,
+      "fmt": "39 700"
+     },
+     {
+      "label": "2014",
+      "value": 7.0,
+      "fmt": "≈7 000",
+      "hot": true
+     }
+    ],
+    "caption": ""
+   },
+   "text": "Площадь моря, км². Такие дюны и есть бывшее дно — пустыня Аралкум.",
+   "text_box": [
+    0.8,
+    1.6,
+    8,
+    0.5
+   ],
+   "text_size": 16,
+   "source": "Plotnikov, Micklin и др., 2020 (таблица 4.1; 2014 — приблизительно)"
+  },
+  {
+   "layout": "photo",
+   "image": {
+    "file": "sat1989_2014.jpg",
+    "credit": "Снимки: NASA, общественное достояние"
+   },
+   "image_box": [
+    5.55,
+    0.45,
+    7.29,
+    6.2
+   ],
+   "overlay": "none",
+   "kicker": "Вид из космоса",
+   "title_box": [
+    0.8,
+    0.7,
+    4.4
+   ],
+   "title_h": 2.4,
+   "title_size": 32,
+   "title": "Спутник видит: за 25 лет море почти исчезло",
+   "text": "Слева — 1989 год, справа — 2014-й. Тёмное — вода, светлое — высохшее дно. Восточная часть Большого Арала высохла полностью.",
+   "text_box": [
+    0.8,
+    3.3,
+    4.4,
+    2.2
+   ],
+   "source": "NASA Earth Observatory; площади — Plotnikov, Micklin и др., 2020",
+   "source_w": 4.6,
+   "pins": [
+    {
+     "x": 0.25,
+     "y": 0.06,
+     "tx": 0.02,
+     "ty": 0.1,
+     "value": "1989",
+     "label": "",
+     "size": 26,
+     "w": 2,
+     "dot": false,
+     "color": "#FFFFFF"
+    },
+    {
+     "x": 0.75,
+     "y": 0.06,
+     "tx": 0.52,
+     "ty": 0.1,
+     "value": "2014",
+     "label": "",
+     "size": 26,
+     "w": 2,
+     "dot": false,
+     "color": "#FFFFFF"
+    },
+    {
+     "x": 0.78,
+     "y": 0.55,
+     "tx": 0.66,
+     "ty": 0.84,
+     "value": "",
+     "label": "было море — теперь Аралкум",
+     "lsize": 13,
+     "w": 2.4,
+     "color": "#FFFFFF"
+    }
+   ]
+  },
+  {
+   "layout": "photo",
+   "image": {
+    "file": "rivers_ai.jpg",
+    "credit": "Иллюстрация создана ИИ (Higgsfield)"
+   },
+   "overlay": "top",
+   "overlay_strength": 0.9,
+   "kicker": "Почему это случилось",
+   "title_box": [
+    0.8,
+    0.25,
+    11.7
+   ],
+   "title_h": 0.85,
+   "title_size": 32,
+   "title": "Реки, которые кормили море, отдали воду хлопку",
+   "source": "Plotnikov, Micklin и др., 2020; National Geographic, 1990",
+   "pins": [
+    {
+     "x": 0.07,
+     "y": 0.62,
+     "tx": 0.03,
+     "ty": 0.33,
+     "value": "56 км³",
+     "label": "воды в год несли реки в море до 1960",
+     "w": 3.4
+    },
+    {
+     "x": 0.45,
+     "y": 0.62,
+     "tx": 0.36,
+     "ty": 0.33,
+     "value": "90%",
+     "label": "хлопка СССР росло на этой воде",
+     "w": 3.4
+    },
+    {
+     "x": 0.86,
+     "y": 0.66,
+     "tx": 0.7,
+     "ty": 0.33,
+     "value": "8,8 км³",
+     "label": "доходит до моря (1992–2011) — в 6 раз меньше",
+     "w": 3.4
+    }
+   ],
+   "hi": "#F4C27A"
+  },
+  {
+   "layout": "chart",
+   "kicker": "Что стало с водой",
+   "title": "Вода стала в 4 раза солонее океана — и рыба исчезла",
+   "kind": "bar",
+   "categories": [
+    "Арал, 1960",
+    "Мировой океан",
+    "Большой Арал, 2014"
+   ],
+   "series": [
+    [
+     "Солёность, г на литр",
+     [
+      10,
+      35,
+      150
+     ]
+    ]
+   ],
+   "fmt": "0",
+   "highlight": [
+    2
+   ],
+   "callout": "0 видов",
+   "text": "Вода испарялась, а соль оставалась. Из примерно 20 видов рыб в Большом Арале к концу 1990-х не осталось ни одного.",
+   "source": "Plotnikov, Micklin и др., 2020",
+   "notes": "Для сравнения: в Мёртвом море около 340 г/л. Большой Арал движется туда же."
+  },
+  {
+   "layout": "story",
+   "kicker": "Люди моря",
+   "title": "Муйнак жил морем — и остался без работы",
+   "text": "Рыбоконсервный завод в Муйнаке строили с 1932 года. На нём работала большая часть города. Когда вода ушла, рыбу стали привозить издалека, а в 1990 году завод закрылся, и люди начали уезжать.",
+   "image": {
+    "file": "moynaq07.jpg",
+    "credit": "Фото: Khusen Rustamov, CC BY-SA 4.0 / Wikimedia Commons",
+    "focus": [
+     0.55,
+     0.5
+    ]
+   },
+   "facts": [
+    {
+     "value": "21 млн",
+     "label": "банок консервов в 1958 году"
+    },
+    {
+     "value": "30 000 → 700",
+     "label": "рыбаков на Арале: середина 1970-х → начало 1980-х"
+    }
+   ],
+   "source": "Oxford, Cabinet of Soviet Industrial Heritage: Moynaq Canned Fish Combine",
+   "notes": "Это не цифры, а судьбы: тысячи семей потеряли работу за несколько лет.",
+   "icons": [
+    {
+     "file": "flag_uz.png",
+     "x": 12.53,
+     "y": 0.72,
+     "h": 0.38,
+     "align": "right"
+    }
+   ]
+  },
+  {
+   "layout": "timeline",
+   "kicker": "Хроника",
+   "title": "От моря до пустыни — за одну человеческую жизнь",
+   "events": [
+    {
+     "year": "1960",
+     "label": "Пик",
+     "text": "Море на пике: 67 500 км². Начинается массовое орошение."
+    },
+    {
+     "year": "1989",
+     "label": "Раскол",
+     "text": "Море разделилось на два: Малое на севере и Большое на юге."
+    },
+    {
+     "year": "1990",
+     "label": "Закрыт завод",
+     "text": "Муйнакский рыбоконсервный завод останавливается."
+    },
+    {
+     "year": "2005",
+     "label": "Дамба",
+     "text": "Казахстан строит Кокаральскую дамбу и спасает Малый Арал."
+    },
+    {
+     "year": "2014",
+     "label": "−90%",
+     "text": "От моря осталось около 7 000 км² — десятая часть.",
+     "hot": true
+    }
+   ],
+   "source": "Plotnikov, Micklin и др., 2020; Oxford, Cabinet of Soviet Industrial Heritage; World Bank",
+   "notes": "Человеку, родившемуся в 1960-м, сейчас за 60. Он видел и море, и пустыню."
+  },
+  {
+   "layout": "three",
+   "kicker": "Новая пустыня — Аралкум",
+   "title": "На месте моря появилась пустыня, и её ветер долетает до нас",
+   "image": {
+    "file": "ships_thorsten.jpg",
+    "credit": ""
+   },
+   "items": [
+    {
+     "value": "60 000",
+     "label": "км² новой пустыни",
+     "text": "Дно моря стало пустыней Аралкум. Почти половина — в Каракалпакстане."
+    },
+    {
+     "value": "до 75 млн т",
+     "label": "песка, пыли и соли",
+     "text": "поднимают бури каждый год и разносят их по Центральной Азии."
+    },
+    {
+     "value": "$44 млн",
+     "label": "убыток в год",
+     "text": "теряет Каракалпакстан от бурь — 2% экономики региона."
+    }
+   ],
+   "source": "UNCCD и kun.uz, 2022: «Sand and dust storms of Aralkum»",
+   "notes": "Соль с Аралкума находят далеко от моря — это проблема не одного региона."
+  },
+  {
+   "layout": "chart",
+   "kicker": "Есть ли надежда · Казахстан",
+   "title": "Дамба спасла север моря — и рыба вернулась",
+   "kind": "bar",
+   "categories": [
+    "2005, до дамбы",
+    "2016"
+   ],
+   "series": [
+    [
+     "Улов в Малом Арале, тонн",
+     [
+      695,
+      6000
+     ]
+    ]
+   ],
+   "fmt": "#,##0",
+   "highlight": [
+    1
+   ],
+   "callout": "×8,6",
+   "text": "Кокаральская дамба длиной 12 км задержала воду Сырдарьи в Малом Арале. Уровень поднялся почти до 42 м, вода стала пресней, рыба вернулась.",
+   "source": "Plotnikov, Micklin и др., 2020; World Bank",
+   "notes": "Это доказательство: если вернуть воду, море оживает.",
+   "icons": [
+    {
+     "file": "flag_kz.png",
+     "x": 12.53,
+     "y": 0.72,
+     "h": 0.42,
+     "align": "right"
+    }
+   ]
+  },
+  {
+   "layout": "photo",
+   "image": {
+    "file": "saxaul.jpg",
+    "credit": "Фото: Игорь Улитин, CC BY-SA 4.0 / Wikimedia Commons"
+   },
+   "overlay": "right",
+   "overlay_strength": 0.95,
+   "kicker": "Надежда · Узбекистан",
+   "title_box": [
+    9.0,
+    0.75,
+    3.6
+   ],
+   "title_h": 2.6,
+   "title_size": 28,
+   "title": "Узбекистан сажает лес на дне бывшего моря",
+   "text": "Саксаул держит песок корнями — ветер перестаёт поднимать соль и пыль. Приживается 30–70% саженцев: всё зависит от дождей.",
+   "text_box": [
+    9.0,
+    3.9,
+    3.6,
+    2.3
+   ],
+   "text_size": 15,
+   "source": "Mongabay, май 2024; Т. Зиётов, НИИ леса (Ташкент)",
+   "source_w": 6,
+   "pins": [
+    {
+     "x": 0.44,
+     "y": 0.74,
+     "tx": 0.03,
+     "ty": 0.78,
+     "value": "1,7 млн га",
+     "label": "засажено саксаулом за 5 лет",
+     "ink": "#2A211A",
+     "color": "#B4532A",
+     "w": 3.0,
+     "lsize": 15
+    }
+   ],
+   "icons": [
+    {
+     "file": "flag_uz.png",
+     "x": 9.0,
+     "y": 0.12,
+     "h": 0.36
+    }
+   ]
+  },
+  {
+   "layout": "end",
+   "title": "Море целиком не вернуть, но остановить пустыню — можно",
+   "question": "Что важнее для Узбекистана сегодня: вода для полей или вода для моря?",
+   "image": {
+    "file": "moynaq13.jpg",
+    "credit": ""
+   }
+  },
+  {
+   "layout": "sources",
+   "texts": [
+    "Plotnikov I., Micklin P. и др. The Aral Sea: A Story of Devastation and Partial Recovery of a Large Lake, 2020 — zin.ru",
+    "Cabinet of Soviet Industrial Heritage (Oxford): Moynaq Canned Fish Combine — cabinet.ox.ac.uk",
+    "National Geographic: A Soviet sea, killed by an obsession with ‘white gold’ (архив 1990) — nationalgeographic.com",
+    "UNCCD / kun.uz: Sand and dust storms of Aralkum, 2022 — kun.uz",
+    "Mongabay: Uzbekistan plants a forest where a sea once lay, 2024 — news.mongabay.com",
+    "World Bank: Saving a Corner of the Aral Sea — worldbank.org"
+   ],
+   "images": [
+    "Корабли в Муйнаке (обложка): Arian Zwegers, CC BY 2.0",
+    "Вид сверху на корабли: Santacruzshores, CC BY-SA 3.0",
+    "Аралкум на рассвете: NatalieChunina, CC BY-SA 4.0",
+    "Арал из космоса 1989/2014: NASA, общественное достояние",
+    "Реки и поля: иллюстрация ИИ (Higgsfield)",
+    "Муйнак, 2025: Khusen Rustamov, CC BY-SA 4.0",
+    "Корабли в песке: THORSTEN, CC BY-SA 4.0",
+    "Посадка саксаула: Игорь Улитин, CC BY-SA 4.0",
+    "Все фото, кроме ИИ, — Wikimedia Commons"
+   ]
+  }
+ ]
+}

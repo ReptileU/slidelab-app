@@ -125,6 +125,8 @@ class Pipeline:
             ).strip()
         if style_name:
             comment = f"Стиль из витрины: {style_name}. {comment}".strip()
+        if order.is_test:
+            comment = f"🧪 ТЕСТОВЫЙ ЗАКАЗ команды (не клиент): делайте как обычно, оплата не нужна. {comment}".strip()
         brief = {
             "id": order.id,
             "client_lang": order.ui_lang.value,

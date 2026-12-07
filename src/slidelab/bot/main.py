@@ -25,7 +25,7 @@ from aiogram.webhook.aiohttp_server import SimpleRequestHandler, setup_applicati
 from aiohttp import web
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from slidelab.bot import publisher, tasks
+from slidelab.bot import publisher, tasks, wakeup
 from slidelab.bot.middlewares import ContextMiddleware, DbSessionMiddleware, SerialMiddleware
 from slidelab.bot.routers import build_router
 from slidelab.config import Settings, get_settings
@@ -76,6 +76,8 @@ COMMANDS = {
 }
 STAFF_COMMANDS = [
     ("stats", "Статистика за 7 и 30 дней"),
+    ("test", "Тестовый заказ: /test тема"),
+    ("mcp", "Адрес коннектора SlideLab для Claude"),
     ("subs", "Активные пакеты"),
     ("grant", "Выдать пакет: /grant ID month"),
     ("refund", "Вернуть звёзды: /refund 12"),
@@ -196,6 +198,14 @@ def start_background(bot: Bot, dp: Dispatcher, settings: Settings) -> list["asyn
         jobs.append(asyncio.create_task(publisher.loop(bot)))
     if designer_worker.enabled(settings):  # ключ Claude API задан — заказы делаются сразу, без расписания
         jobs.append(asyncio.create_task(designer_worker.watch_orders(sm, settings)))
+    if settings.pipeline_key:  # без ключей задачи будильник всё равно работает — чтобы сказать команде, что заказ ждёт
+
+        async def alert(text: str) -> None:
+            if settings.staff_chat_id is not None:
+                with contextlib.suppress(Exception):
+                    await bot.send_message(settings.staff_chat_id, text)
+
+        jobs.append(asyncio.create_task(wakeup.loop(sm, settings, alert=alert)))
     return jobs
 
 

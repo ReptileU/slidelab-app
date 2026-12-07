@@ -25,3 +25,10 @@ dist/
 .idea/
 .DS_Store
 *.tsbuildinfo
+
+# Сборки движка презентаций: файлы и фото заказов не храним в репозитории
+render/decks/*/out/
+render/decks/*/r/
+render/decks/*/*.pptx
+render/decks/*/assets/
+render/decks/*/*.pdf

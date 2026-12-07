@@ -10,6 +10,27 @@ from pydantic import AliasChoices, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
+def normalize_db_url(url: str) -> str:
+    """Адрес от облачной базы (Neon, Render: postgres://… ?sslmode=require) → вид для asyncpg."""
+    if url.startswith("postgres://"):
+        url = "postgresql://" + url[len("postgres://") :]
+    if url.startswith("postgresql://"):
+        url = "postgresql+asyncpg://" + url[len("postgresql://") :]
+    if url.startswith("postgresql+asyncpg://") and "?" in url:
+        base, _, query = url.partition("?")
+        params = []
+        for part in query.split("&"):
+            name, _, value = part.partition("=")
+            if name == "sslmode":
+                params.append(f"ssl={value}")
+            elif name in ("channel_binding", "options"):
+                continue  # asyncpg их не знает
+            elif part:
+                params.append(part)
+        url = base + ("?" + "&".join(params) if params else "")
+    return url
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
@@ -23,6 +44,12 @@ class Settings(BaseSettings):
     manager_ids: Annotated[list[int], NoDecode] = Field(default_factory=list)
     webhook_secret: SecretStr | None = None
     webhook_url: str | None = None  # пусто — long polling
+    # Облако: ключ, по которому сессия Claude берёт заказы и сдаёт работу через /pipeline (пусто — выключено)
+    pipeline_key: SecretStr | None = None
+    # Сразу будить задачу-дизайнера, когда по заказу появилась работа: адрес и токен API-триггера задачи
+    # (claude.ai/code/routines → задача → Add another trigger → API). Пусто — задача работает по расписанию
+    routine_fire_url: str | None = None
+    routine_fire_token: SecretStr | None = None
     bot_port: int = 8080
 
     # --- Mini App ---
@@ -52,6 +79,18 @@ class Settings(BaseSettings):
     content_dir: Path = Path("content")
     # Служебные файлы бота (карточки-виджеты: data/widgets.json)
     data_dir: Path = Path("data")
+    # Картинки конструктора презентаций хранит Telegram: бот кладёт их файлами в этот закрытый канал
+    # (бот — администратор канала). Пусто — в чат команды без звука. Позже — R2 (core/services/deck_assets.py)
+    assets_chat_id: int | None = None
+    # Помощник конструктора: поиск видео (бесплатный ключ Google Cloud с YouTube Data API). Пусто — без видео
+    youtube_api_key: SecretStr | None = None
+    # Фото Unsplash в помощнике (бесплатный Access Key на unsplash.com/developers). Пусто — только Wikimedia
+    unsplash_access_key: SecretStr | None = None
+    # Google Slides для клиента: бот загружает PPTX в Google Диск студии (отдельный аккаунт SlideLab),
+    # открывает просмотр по ссылке и даёт ссылку «Создать копию». Пусто — PPTX и инструкция, как раньше
+    google_client_id: str | None = None
+    google_client_secret: SecretStr | None = None
+    google_refresh_token: SecretStr | None = None
 
     # --- Оплата ---
     pay_uzum: str = ""
@@ -86,6 +125,11 @@ class Settings(BaseSettings):
         if isinstance(value, str):
             return [x.strip() for x in value.split(",") if x.strip()]
         return value
+
+    @field_validator("database_url", mode="after")
+    @classmethod
+    def _db_url(cls, value: str) -> str:
+        return normalize_db_url(value)
 
     @field_validator("bot_username", mode="before")
     @classmethod
@@ -124,6 +168,10 @@ class Settings(BaseSettings):
     def staff_chat_id(self) -> int | None:
         """Куда идут заявки и вопросы: супергруппа менеджеров или личка владельца."""
         return self.managers_chat_id or self.admin_id
+
+    @property
+    def deck_assets_chat_id(self) -> int | None:
+        return self.assets_chat_id or self.staff_chat_id
 
     @property
     def channel(self) -> str:

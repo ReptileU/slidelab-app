@@ -10,6 +10,7 @@ TEXTS: dict[str, str] = {
     ),
     "first_offer": "\n\n🔥 <b>First presentation — {first} UZS</b> instead of <s>{s10} UZS</s>",
     "welcome_back": "⟦logo⟧<b>SlideLab</b>\nHow can I help?",
+    "cover_limit": "You already have 3 free covers waiting for your reply. Approve or delete one in «My orders» — or order with payment right away, then there is no limit.",
     "error": "Something went wrong. Try again — or message @{admin}.",
     "use_buttons": "Please choose an option with the buttons above.",
     "send_text": "Please type it as text.",
@@ -228,8 +229,9 @@ TEXTS: dict[str, str] = {
         "3. Open the file → «Open with Google Slides»"
     ),
     "how_canva": (
-        "<b>How to open in Canva</b>\n"
-        "1. Save the PPTX above\n2. In Canva: «Create a design» → «Import file»\n3. Pick the PPTX — everything is editable"
+        "<b>How to open in Canva</b> — steps in the picture:\n"
+        "1. Save the PPTX above\n2. Canva app → «+» → «Import file»\n3. Pick the PPTX — everything is editable\n"
+        "<i>On a computer: drag the PPTX onto canva.com</i>"
     ),
     "after_delivery": "Need changes? Two rounds of edits are free.\n<i>Another format — use the buttons in the message above.</i>",
     "btn_revise": "Request edits",

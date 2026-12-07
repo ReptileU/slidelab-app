@@ -44,6 +44,7 @@ class MeOut(BaseModel):
     points: int = 0  # баллы за покупки
     points_expire_at: datetime | None = None
     discount_pct: int | None = None  # скидка на следующий заказ из пакета за баллы
+    is_staff: bool = False  # админ или менеджер: в анкете есть «Тестовый заказ»
 
 
 class LangIn(BaseModel):

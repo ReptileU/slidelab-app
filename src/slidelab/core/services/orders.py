@@ -7,11 +7,18 @@
 from collections.abc import Callable
 from datetime import datetime, timedelta
 
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from slidelab.core import repositories as repo
 from slidelab.core.enums import CouponOrigin, Deadline, Lang, OrderSource, OrderStatus, PaidFrom, Stage
-from slidelab.core.errors import DueTooSoonError, ForbiddenError, InvalidTransitionError, PaymentRequiredError
+from slidelab.core.errors import (
+    CoverLimitError,
+    DueTooSoonError,
+    ForbiddenError,
+    InvalidTransitionError,
+    PaymentRequiredError,
+)
 from slidelab.core.models import Coupon, Order, OrderEvent, Revision, User
 from slidelab.core.models.base import as_utc, utcnow
 from slidelab.core.schemas.order import OrderDraft
@@ -40,6 +47,8 @@ PAYABLE = frozenset({S.NEW, S.COVER, S.AWAITING_PAYMENT})
 CLIENT_CANCELLABLE = frozenset({S.NEW, S.COVER, S.AWAITING_PAYMENT, S.WORK})
 # Отмена уже начатой презентации с возвратом оплаты — не чаще раза в столько дней (работа Claude уже потрачена)
 WORK_REFUND_DAYS = 30
+# Бесплатных обложек без ответа клиента одновременно — защита от спама; «Оплатить сразу» и пакеты не ограничены
+FREE_COVERS_MAX = 3
 
 
 class OrderService:
@@ -80,7 +89,10 @@ class OrderService:
         source: OrderSource = OrderSource.CHAT,
         ui_lang: Lang = Lang.RU,
         quick: bool = False,
+        test: bool = False,
     ) -> Order:
+        """test — заказ команды для проверки конвейера: бесплатный и сразу оплаченный (обложка → «Нравится»
+        → сразу в работу), без пакетов, купонов, баллов и лимита бесплатных обложек."""
         if idempotency_key:
             existing = await repo.get_order_by_idempotency_key(self.session, user_id, idempotency_key)
             if existing is not None:
@@ -88,6 +100,8 @@ class OrderService:
 
         due_at = self._due(draft)
         q = await self.quote(user_id, draft.quote_request())
+        if not test and (quick or (not draft.skip_cover and q.price > 0)):  # короткая заявка — бесплатная обложка
+            await self._check_free_covers(user_id)
         style_id = await repo.get_style_id(self.session, draft.style_key) if draft.style_key else None
         order = Order(
             user_id=user_id,
@@ -123,10 +137,13 @@ class OrderService:
             stage=None if (draft.skip_cover and not quick) else Stage.COVER_TODO,
             stage_at=self.clock(),
             idempotency_key=idempotency_key,
+            is_test=test,
         )
+        if test:
+            order.price, order.paid_from, order.package_cost, order.is_paid = 0, PaidFrom.CASH, 0, True
         self.session.add(order)
         await self.session.flush()
-        if not quick:
+        if not quick and not test:
             await self._settle(order, user_id, q)
         if order.skip_cover and order.is_paid:  # из пакета без доплаты — сразу в работу
             await self._apply(order, S.WORK, None, comment="сразу всю презентацию — из пакета")
@@ -183,6 +200,19 @@ class OrderService:
         await self._settle(order, user_id, q)
         await self.session.flush()
         return await self.approve_cover(order.id, user_id)
+
+    async def _check_free_covers(self, user_id: int) -> None:
+        """Защита от спама: бесплатных обложек без ответа — не больше FREE_COVERS_MAX. Оплаченным — без ограничений."""
+        waiting = await self.session.scalar(
+            select(func.count(Order.id)).where(
+                Order.user_id == user_id,
+                Order.is_paid.is_(False),
+                Order.skip_cover.is_(False),
+                Order.status.in_([S.NEW, S.COVER, S.AWAITING_PAYMENT]),
+            )
+        )
+        if (waiting or 0) >= FREE_COVERS_MAX:
+            raise CoverLimitError(f"У клиента уже {waiting} бесплатных обложек без ответа")
 
     async def transition(
         self, order_id: int, to: OrderStatus, actor_id: int | None, comment: str | None = None

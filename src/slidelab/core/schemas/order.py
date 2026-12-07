@@ -51,6 +51,7 @@ class OrderDraft(BaseModel):
     title_author: TitleName | None = None
     title_group: TitleGroup | None = None
     title_teacher: TitleName | None = None
+    test: bool = False  # тестовый заказ — только для команды (проверяется в API и боте)
 
     @model_validator(mode="after")
     def _template_only_for_own(self) -> "OrderDraft":

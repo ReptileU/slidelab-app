@@ -153,7 +153,17 @@ def test_webapp_url_matches_old_frontend_format() -> None:
     rows = json.loads(base64.urlsafe_b64decode(q["o"] + "=" * (-len(q["o"]) % 4)))
     assert rows == [
         [5, "Тема", "s20", "cover", 29000],
-        [4, "Готовая", "s10", "done", 19000, "", 1, "https://canva.com/v/view", "pptx,pdf,gslides,canva"],
+        [
+            4,
+            "Готовая",
+            "s10",
+            "done",
+            19000,
+            "",
+            1,
+            "https://canva.com/v/view",
+            "pptx,pdf,gslides",
+        ],  # Canva — только ссылкой
     ]
 
 

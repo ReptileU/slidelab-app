@@ -58,7 +58,7 @@ def staff_card(order: Order, user: User, style_name: str | None = None) -> str:
     """Карточка заказа для владельца. Строка «ID:» нужна, чтобы ответ реплаем ушёл клиенту."""
     e = html.escape
     lines = [
-        f"<b>Заказ #{order.id}</b> · {STATUS_RU[order.status]}",
+        f"{'🧪 <b>ТЕСТ</b> · ' if order.is_test else ''}<b>Заказ #{order.id}</b> · {STATUS_RU[order.status]}",
         f"{e(client_name(user))} · ID: <code>{user.tg_id}</code>",
         f"{SOURCE_RU[order.source]} · общение: {LANG_RU[order.ui_lang]}",
         "",

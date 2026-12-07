@@ -21,7 +21,7 @@ import {
   tierPrice,
   toLocalInput,
 } from "../lib/order";
-import { alert, haptic } from "../lib/tg";
+import { alert, confirm, haptic } from "../lib/tg";
 import { unlockAudio } from "../lib/sound";
 import type {
   Deadline,
@@ -107,6 +107,7 @@ export function NewOrder() {
   const { lang } = useLang();
   const [params] = useSearchParams();
   const me = useMe();
+  const [testOrder, setTestOrder] = useState(false); // только для команды: бесплатно, не в статистике
   const catalog = useCatalog();
   // ?complete=<id> — обложка по короткой заявке понравилась: дооформляем ту же заявку (тема и стиль уже есть)
   const completeId = Number(params.get("complete")) || null;
@@ -289,6 +290,7 @@ export function NewOrder() {
         title_group: plate(draft.title_group),
         title_teacher: plate(draft.title_teacher),
         skip_cover: full,
+        test: testOrder && !!me.data?.is_staff,
       };
       if (completeId) return api.completeOrder(completeId, { ...body, skip_cover: false });
       return api.createOrder(body, key);
@@ -336,6 +338,11 @@ export function NewOrder() {
         setStep(missing1.length ? 1 : missing2.length ? 2 : 3);
         setShowNeed(true);
         void alert(t("error"));
+        return;
+      }
+      // Лимит бесплатных обложек — предлагаем тот же заказ с оплатой сразу (ему лимит не нужен)
+      if (e instanceof ApiError && e.code === "cover_limit") {
+        void confirm(t("cover_limit")).then((ok) => ok && submit.mutate(true));
         return;
       }
       void alert(e instanceof ApiError ? e.message : t("error"));
@@ -704,6 +711,14 @@ export function NewOrder() {
               </Group>
             </div>
           </Section>
+
+          {me.data?.is_staff && !completeId && (
+            <div className="mt-8">
+              <Group>
+                <ToggleCell title={t("f_test")} subtitle={t("f_test_s")} on={testOrder} onChange={setTestOrder} />
+              </Group>
+            </div>
+          )}
 
           {shown ? (
             <PriceCard

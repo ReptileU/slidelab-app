@@ -1,12 +1,18 @@
-"""Служебные команды: /emoji, /demo, /logo."""
+"""Служебные команды: /emoji, /demo, /logo, /test, /mcp."""
 
 import html
 
 from aiogram import Router
 from aiogram.filters import Command, CommandObject
 from aiogram.types import Message
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from slidelab.config import Settings
+from slidelab.core.enums import Deadline, Design, Lang, OrderSource, SlideTier
+from slidelab.core.models import User
+from slidelab.core.schemas.order import OrderDraft
+from slidelab.core.services.orders import OrderService
+from slidelab.telegram.flows import Flows
 
 router = Router(name="staff_tools")
 
@@ -117,3 +123,51 @@ async def cmd_logo(message: Message, command: CommandObject, settings: Settings)
             "в админах канала, или поставьте фото вручную"
         )
     await message.answer("<b>Логотип</b>\n" + "\n".join(f"— {r}" for r in report))
+
+
+@router.message(Command("test"))
+async def cmd_test(message: Message, command: CommandObject, session: AsyncSession, user: User, flows: Flows) -> None:
+    """/test <тема> — тестовый заказ от себя: бесплатный, сразу оплаченный, проходит весь конвейер."""
+    topic = (command.args or "").strip()
+    if len(topic) < 3:
+        await message.answer(
+            "🧪 Тестовый заказ: <code>/test тема презентации</code>\n"
+            "15 слайдов, наш дизайн, без спешки. Бесплатно, без баллов, не попадает в /stats.\n"
+            "Нужны другие параметры — оформите в Mini App с галочкой «Тестовый заказ»."
+        )
+        return
+    lang = user.lang or Lang.RU
+    draft = OrderDraft(
+        topic=topic[:200],
+        slides=SlideTier.S10,
+        deadline=Deadline.RELAXED,
+        pres_lang=lang,
+        design=Design.OURS,
+        test=True,
+    )
+    order = await OrderService(session).create(user.id, draft, source=OrderSource.CHAT, ui_lang=lang, test=True)
+    await session.commit()
+    await flows.order_created(order, user)
+    await session.commit()
+    await message.answer(f"🧪 Тестовый заказ <b>#{order.id}</b> создан: {html.escape(order.topic)}")
+
+
+@router.message(Command("mcp"))
+async def cmd_mcp(message: Message, settings: Settings) -> None:
+    """/mcp — адрес коннектора «SlideLab» для Claude: заказы видны в Claude напрямую. Только владельцу."""
+    from slidelab.api.mcp_server import mcp_path
+
+    if message.from_user is None or message.from_user.id != settings.admin_id:
+        await message.answer("Адрес коннектора показывается только владельцу.")
+        return
+    path = mcp_path(settings)
+    base = (settings.webhook_url or "").rstrip("/")
+    if not path or not base:
+        await message.answer("Коннектор работает только в облачном боте с PIPELINE_KEY.")
+        return
+    await message.answer(
+        "🔌 <b>Коннектор SlideLab для Claude</b>\n\n"
+        f"<code>{html.escape(base + path + '/')}</code>\n\n"
+        "claude.ai → Настройки → Коннекторы → Добавить свой коннектор → название SlideLab, этот адрес.\n"
+        "Адрес — как пароль: никому не пересылайте. Поменять — сменить PIPELINE_KEY в Render."
+    )

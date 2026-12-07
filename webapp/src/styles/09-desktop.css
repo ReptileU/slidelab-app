@@ -15,6 +15,9 @@
 @media (min-width: 860px) {
   .packs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
   .packs-grid > *{margin:0}
+  /* три карточки в ряд — «10 презентаций» не помещалось и ломалось по буквам */
+  .packs-grid .pack-num{font-size:60px}
+  .packs-grid .pack-unit{font-size:17px;white-space:nowrap}
 }
 
 /* ---------- компьютер: меню — слева колонкой, контент — справа ---------- */

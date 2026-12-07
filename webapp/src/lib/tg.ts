@@ -87,6 +87,12 @@ export const redirected: boolean = (() => {
 })();
 /** Свои кнопки Telegram работают: открыто напрямую из Telegram, без перехода. */
 export const nativeButtons = !!tg && !redirected;
+/**
+ * Telegram на компьютере растягивает свою MainButton полосой во всё окно — её почти не видно.
+ * Там рисуем главную кнопку на странице, по ширине формы; «Назад» остаётся нативной.
+ */
+export const desktop = !!tg && ["tdesktop", "macos", "web", "weba", "webk", "unigram"].includes(tg.platform);
+export const nativeMain = nativeButtons && !desktop;
 if (tg && redirected) {
   try {
     document.documentElement.classList.add("sl-via");
@@ -141,6 +147,12 @@ export function openChat(botUsername: string): void {
   const url = `https://t.me/${botUsername}`;
   if (tg) tg.openTelegramLink(url);
   else window.open(url, "_blank");
+}
+
+/** Внешняя ссылка (статья, видео): в Telegram — во встроенном браузере, вне его — новая вкладка. */
+export function openLink(url: string): void {
+  if (tg) tg.openLink(url);
+  else window.open(url, "_blank", "noopener");
 }
 
 export function openTelegramUrl(url: string): void {

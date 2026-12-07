@@ -95,6 +95,8 @@ export const ru = {
   rv_withdraw: "Отозвать отзыв",
   rv_withdraw_q: "Отозвать отзыв? Мы его удалим.",
   rv_withdrawn: "Отзыв отозван",
+  cover_limit:
+    "У вас уже 3 бесплатные обложки ждут ответа. Утвердите или удалите одну в «Заказах» — или оформите этот заказ с оплатой сразу. Оплатить сразу?",
   wrong_button_t: "Откройте через кнопку SlideLab",
   wrong_button_x:
     "Эта кнопка устарела. Нажмите «SlideLab» слева от поля ввода или «Открыть SlideLab» в сообщении бота.",
@@ -197,6 +199,8 @@ export const uz: Dict = {
   rv_withdraw: "Fikrni qaytarib olish",
   rv_withdraw_q: "Fikrni qaytarib olasizmi? Biz uni o‘chiramiz.",
   rv_withdrawn: "Fikr qaytarib olindi",
+  cover_limit:
+    "Sizda 3 ta bepul muqova javob kutmoqda. «Buyurtmalar»da birini tasdiqlang yoki o‘chiring — yoki bu buyurtmani darhol to‘lov bilan bering. Darhol to‘laysizmi?",
   wrong_button_t: "SlideLab tugmasi orqali oching",
   wrong_button_x:
     "Bu tugma eskirgan. Kiritish maydoni chapidagi «SlideLab» yoki bot xabaridagi «SlideLab’ni ochish» tugmasini bosing.",
@@ -298,6 +302,8 @@ export const en: Dict = {
   rv_withdraw: "Withdraw review",
   rv_withdraw_q: "Withdraw your review? We will delete it.",
   rv_withdrawn: "Review withdrawn",
+  cover_limit:
+    "You already have 3 free covers waiting for a reply. Approve or delete one in «Orders» — or place this order with payment now. Pay now?",
   wrong_button_t: "Open via the SlideLab button",
   wrong_button_x:
     "This button is outdated. Tap «SlideLab» left of the message field or «Open SlideLab» in the bot's message.",

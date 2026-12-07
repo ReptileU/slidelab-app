@@ -28,6 +28,18 @@ from slidelab.telegram.widgets import service as widgets
 log = logging.getLogger(__name__)
 
 INVITE_ASSETS = Path(__file__).resolve().parent.parent / "assets" / "invite"
+HOWTO_ASSETS = Path(__file__).resolve().parent.parent / "assets" / "howto"
+
+
+def howto_image(key: str, lang: Lang | None) -> Path | None:
+    """Картинка-инструкция «как открыть» (tools/make_howto.py) на языке клиента, если есть."""
+    code = lang.value if lang else "ru"
+    path = HOWTO_ASSETS / f"{key}_{code}.png"
+    if not path.is_file():
+        path = HOWTO_ASSETS / f"{key}_ru.png"
+    return path if path.is_file() else None
+
+
 _INVITE_FILE_IDS: dict[Lang, str] = {}  # file_id карточки-приглашения по языку — загружаем один раз
 
 
@@ -394,7 +406,12 @@ class Flows:
         files = self.pipeline.delivered_files(order)
         fmts = formats_of(files)
         links = order.deliver_links or {}
-        fmts += [k for k in ("gslides", "canva") if k in links or "pptx" in fmts]
+        # Google Slides — всегда, если есть PPTX (ссылка или инструкция). Canva — только когда есть готовая
+        # ссылка-копия (владелец ответил ею на файлы): без ссылки кнопка лишь заставляет клиента импортировать сам
+        if "gslides" in links or "pptx" in fmts:
+            fmts.append("gslides")
+        if "canva" in links:
+            fmts.append("canva")
         return fmts
 
     def view_url(self, order: Order) -> str | None:
@@ -421,11 +438,17 @@ class Flows:
         links = {k: v for k, v in (order.deliver_links or {}).items() if k != "view"}
         first = not order.delivered
         howto: list[str] = []
+        if choice == "gslides" and "gslides" not in links:
+            url = await self.make_gslides(order, files)
+            if url:
+                links = {"gslides": url}
+                files = [f for f in files if first and fmt_of(f) == "docx"]
+                choice = "gslides_link"
         if choice in ("gslides", "canva") and choice not in links:
             # ссылки нет — PPTX и короткая инструкция, как открыть его в своём аккаунте
             files = [f for f in files if fmt_of(f) == "pptx" or (first and fmt_of(f) == "docx")]
             howto, links = [choice], {}
-        elif choice != "all":
+        elif choice not in ("all", "gslides_link"):
             files = [f for f in files if fmt_of(f) == choice or (first and fmt_of(f) == "docx")]
             links = {k: v for k, v in links.items() if k == choice}
         if not files and not links:
@@ -438,12 +461,35 @@ class Flows:
         for key, url in links.items():
             await self.n.client(user, "link_" + key, url=html.escape(url))
         for key in howto:
+            image = howto_image(key, user.lang)
+            if image is not None:  # картинка с шагами понятнее текста, особенно с телефона
+                try:
+                    await self.bot.send_photo(user.tg_id, FSInputFile(image), caption=t(lang, "how_" + key))
+                    continue
+                except TelegramAPIError:
+                    log.warning("Инструкция-картинка %s не отправилась клиенту %s", image.name, user.tg_id)
             await self.n.client(user, "how_" + key)
         if first:
             order.delivered = True
             await self.n.client(user, "after_delivery", kb.after_delivery(lang_of(user), order.id))
             await self.offer_credit(order, user)
         return True
+
+    async def make_gslides(self, order: Order, files: list[Path]) -> str | None:
+        """Своя копия в Google Slides: один раз на заказ, ссылка запоминается в deliver_links."""
+        from slidelab.core.services import gslides
+
+        pptx = next((f for f in files if fmt_of(f) == "pptx"), None)
+        if pptx is None or not gslides.enabled(self.settings):
+            return None
+        try:
+            url = await gslides.GoogleSlides(self.settings).copy_link(pptx, f"{order.topic} — SlideLab #{order.id}")
+        except Exception:
+            log.exception("Google Slides для заказа #%s не получились — отдаём PPTX с инструкцией", order.id)
+            return None
+        order.deliver_links = {**(order.deliver_links or {}), "gslides": url}
+        await self.session.flush()
+        return url
 
     async def send_files(
         self, chat_id: int, files: list[Path], caption: str | None = None, markup: InlineKeyboardMarkup | None = None

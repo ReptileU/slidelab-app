@@ -10,6 +10,7 @@ TEXTS: dict[str, str] = {
     ),
     "first_offer": "\n\n🔥 <b>Birinchi taqdimot — {first} so‘m</b>, <s>{s10} so‘m</s> o‘rniga",
     "welcome_back": "⟦logo⟧<b>SlideLab</b>\nNima yordam kerak?",
+    "cover_limit": "Sizda allaqachon 3 ta bepul muqova javob kutmoqda. «Buyurtmalarim»da birini tasdiqlang yoki o‘chiring — yoki darhol to‘lov bilan buyurtma bering, unda cheklov yo‘q.",
     "error": "Nimadir xato ketdi. Qaytadan urinib ko‘ring — yoki @{admin} ga yozing.",
     "use_buttons": "Yuqoridagi tugmalardan birini tanlang.",
     "send_text": "Iltimos, matn bilan yozing.",
@@ -230,8 +231,9 @@ TEXTS: dict[str, str] = {
         "3. Faylni oching → «Google Presentations’da ochish»"
     ),
     "how_canva": (
-        "<b>Canva’da qanday ochish</b>\n"
-        "1. Yuqoridagi PPTX’ni saqlang\n2. Canva’da: «Dizayn yaratish» → «Faylni import qilish»\n3. PPTX’ni tanlang — hammasi tahrirlanadi"
+        "<b>Canva’da qanday ochish</b> — qadamlar rasmda:\n"
+        "1. Yuqoridagi PPTX’ni saqlang\n2. Canva ilovasi → «+» → «Faylni import qilish»\n3. PPTX’ni tanlang — hammasi tahrirlanadi\n"
+        "<i>Kompyuterda: PPTX’ni canva.com’ga sudrab tashlang</i>"
     ),
     "after_delivery": "Nimanidir tuzatish kerakmi? Ikki tuzatish — bepul.\n<i>Boshqa format — yuqoridagi xabardagi tugma bilan.</i>",
     "btn_revise": "Tuzatish kiritish",

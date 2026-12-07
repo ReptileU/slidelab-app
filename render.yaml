@@ -1,0 +1,47 @@
+# Render Blueprint: бот + API + Mini App на бесплатном тарифе. Секреты вводятся в панели Render (sync: false).
+services:
+  - type: web
+    name: slidelab
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: cloud
+    healthCheckPath: /api/health
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: DATABASE_URL # строка подключения из Neon
+        sync: false
+      - key: WEBHOOK_SECRET
+        generateValue: true
+      - key: PIPELINE_KEY # ключ для сессии Claude «делать заказы» (тот же — в её задании)
+        sync: false
+      - key: ADMIN_ID
+        sync: false
+      - key: BOT_USERNAME
+        sync: false
+      - key: YOUTUBE_API_KEY # бесплатный ключ Google Cloud (YouTube Data API v3); пусто — без поиска видео
+        sync: false
+      - key: UNSPLASH_ACCESS_KEY # бесплатный Access Key Unsplash; пусто — фото только из Wikimedia
+        sync: false
+      - key: ROUTINE_FIRE_URL # адрес API-триггера задачи-дизайнера (claude.ai/code/routines); пусто — по расписанию
+        sync: false
+      - key: ROUTINE_FIRE_TOKEN # токен этого триггера (sk-ant-oat01-…)
+        sync: false
+      - key: GOOGLE_CLIENT_ID # Google Slides для клиентов — аккаунт студии SlideLab (не личный)
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REFRESH_TOKEN
+        sync: false
+      - key: ASSETS_CHAT_ID # закрытый канал для картинок конструктора (бот — админ); пусто — чат команды
+        sync: false
+      # адрес сервиса (webhook и Mini App) Render подставляет сам — RENDER_EXTERNAL_URL
+      - key: PAY_UZUM
+        sync: false
+      - key: PAY_PAYME
+        sync: false
+      - key: PAY_ZOOMRAD
+        sync: false
+      - key: PAY_NAME
+        sync: false
