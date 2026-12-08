@@ -158,7 +158,7 @@ body::after{content:"";position:fixed;inset:0 0 auto;height:var(--safe-top);z-in
 .now-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:10px 0 14px;margin:-10px 0 -14px}
 .now-track::-webkit-scrollbar{display:none}
 .now-dots{display:flex;justify-content:center;gap:5px;margin-bottom:7px}
-.now-dots i{width:5px;height:5px;border-radius:50%;background:color-mix(in srgb,var(--label) 28%,transparent);transition:all .25s var(--ease-out)}
+.now-dots i{width:5px;height:5px;border-radius:50%;background:color-mix(in srgb,var(--label) 28%,transparent);transition:width .25s var(--ease-out),background-color .25s var(--ease-out)}
 .now-dots i.on{width:16px;border-radius:3px;background:var(--label)}
 .now{position:relative;flex:0 0 calc(100% - 20px);margin:0 10px;scroll-snap-align:center;height:58px;
   display:flex;align-items:center;gap:12px;padding:0 14px 0 8px;border-radius:18px;overflow:hidden;text-align:left;color:var(--label);
