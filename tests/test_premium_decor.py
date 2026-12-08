@@ -40,3 +40,11 @@ def test_buttons_get_color_without_premium_icons() -> None:
 def test_pack_name_from_link() -> None:
     assert premium.pack_name("https://t.me/addemoji/AdaptiveIcons") == "AdaptiveIcons"
     assert premium.pack_name("t.me/addemoji/AdaptiveLines/") == "AdaptiveLines"
+
+
+def test_pick_avoids_same_icon_twice_and_skips_manual() -> None:
+    packs = [[("📋", "list"), ("🗂", "folders"), ("💳", "card"), ("💸", "money")]]
+    picked = premium.pick_from_packs(packs, skip={"btn_pay"})
+    assert picked["marks"]["orders"]["id"] == "list"
+    assert picked["buttons"]["btn_orders"]["id"] == "folders"  # 📋 уже занят — берём следующий по смыслу
+    assert "btn_pay" not in picked["buttons"]  # выбран вручную — не трогаем

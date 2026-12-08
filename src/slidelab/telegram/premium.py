@@ -205,85 +205,94 @@ def install(bot: Bot, content_dir: Path) -> EmojiStore:
 
 # --- Оформление целиком из наборов эмодзи: владелец ничего не выбирает по одному ---
 
-# Наборы по умолчанию: «адаптивные» эмодзи сами красятся в цвет текста (чёрные в светлой теме, белые в тёмной) —
-# ровно наш монохромный стиль. Первые в списке важнее.
-DEFAULT_PACKS = ("AdaptiveIcons", "AdaptiveLines", "AdaptivePremium", "TgPremiumIcons")
+AUTO_VERSION = 2  # поменяли подбор — бот при запуске переоформит всё, кроме выбранного владельцем вручную
 
-# Что подходит к каждой метке и кнопке — обычные эмодзи, к которым привязаны эмодзи набора (по порядку предпочтения)
+# Живые анимированные наборы по важности: сначала анимированные иконки и эмоции, адаптивные — запасом
+DEFAULT_PACKS = (
+    "AnimatedIconsEmoji",
+    "TgPremiumIcons",
+    "FinanceAnimations",
+    "MemeEmoji",
+    "CherryEmoji",
+    "AdaptiveIcons",
+    "AdaptivePremium",
+)
+
+# По смыслу и неформально: эмоции и жесты там, где это реакция, предметы — где это вещь. По порядку желания.
 PREFER: dict[str, tuple[str, ...]] = {
     # метки в текстах
-    "logo": ("💎", "✨", "⭐", "🌟", "⚡"),
-    "price": ("💰", "💵", "💳", "🏷", "💲"),
+    "logo": ("✨", "🎨", "💎", "⭐"),
+    "price": ("🏷", "💸", "💰", "💵"),
     "pack": ("📦", "🗂", "🎁"),
-    "gift": ("🎁", "🎉", "🎀"),
-    "works": ("🖼", "🎨", "📊", "👀"),
-    "help": ("💬", "❓", "🆘", "📞"),
-    "order": ("📝", "✍", "📥", "✅"),
-    "cover": ("🖼", "🎨", "✨"),
-    "paid": ("✅", "💳", "💰"),
-    "done": ("🎉", "✅", "🏁", "🏆"),
-    "revise": ("✏", "🖊", "🔄", "🛠"),
+    "gift": ("🎁", "🎉", "🎀", "🥳"),
+    "works": ("🔥", "😍", "🖼", "👀"),
+    "help": ("🙋", "💬", "🤝", "❓"),
+    "order": ("🚀", "📝", "✍", "👌"),
+    "cover": ("😍", "🤩", "🖼", "✨"),
+    "paid": ("🤑", "💸", "✅", "💳"),
+    "done": ("🥳", "🎉", "🏆", "✅"),
+    "revise": ("✍", "✏", "🛠", "🔄"),
     "orders": ("📋", "🗂", "📁"),
     "star": ("⭐", "🌟"),
-    "points": ("🪙", "💰", "⭐"),
+    "points": ("🪙", "💎", "⭐"),
     # кнопки
-    "btn_new": ("➕", "✨", "📝"),
+    "btn_new": ("🚀", "✨", "➕"),
     "btn_app": ("📱", "🚀"),
-    "btn_open_app": ("📱", "🚀"),
-    "btn_menu": ("🏠", "☰", "📋"),
-    "btn_ask": ("💬", "❓"),
-    "btn_help": ("❓", "💬"),
-    "btn_cancel": ("❌", "✖", "🚫"),
-    "btn_hide": ("🙈", "✖", "🗑"),
-    "btn_done": ("✅", "👍"),
-    "btn_all_good": ("👍", "✅"),
-    "btn_cover_ok": ("👍", "❤", "✅"),
-    "btn_cover_change": ("🔄", "✏"),
-    "btn_cover_complete": ("✅", "📝"),
-    "btn_examples": ("🖼", "👀"),
-    "btn_view": ("👀", "🖼"),
-    "btn_get_files": ("📥", "⬇", "📁"),
-    "btn_language": ("🌐", "🌍"),
-    "btn_next": ("➡", "▶"),
-    "btn_skip": ("⏭", "➡"),
-    "btn_orders": ("📋", "🗂", "📁"),
+    "btn_open_app": ("📱", "👉", "🚀"),
+    "btn_menu": ("🏠", "📋"),
+    "btn_ask": ("💬", "🙋"),
+    "btn_help": ("🙋", "❓", "💬"),
+    "btn_cancel": ("🙅", "❌", "🚫"),
+    "btn_hide": ("🙈", "🗑"),
+    "btn_done": ("👌", "✅"),
+    "btn_all_good": ("👍", "👌", "✅"),
+    "btn_cover_ok": ("😍", "❤", "👍"),
+    "btn_cover_change": ("🤔", "🔄", "✏"),
+    "btn_cover_complete": ("🚀", "✅"),
+    "btn_examples": ("👀", "🖼"),
+    "btn_view": ("👀", "🔍"),
+    "btn_get_files": ("📥", "📁", "⬇"),
+    "btn_language": ("🌍", "🌐"),
+    "btn_next": ("👉", "➡"),
+    "btn_skip": ("⏭", "🤷", "➡"),
+    "btn_orders": ("📋", "🗂"),
     "btn_packages": ("📦", "🗂"),
-    "btn_wallet": ("👛", "💳", "💰"),
-    "btn_pay": ("💳", "💰"),
-    "btn_paid": ("✅", "💳"),
-    "btn_prices": ("💰", "🏷"),
-    "btn_phone": ("📞", "📱"),
-    "btn_renew": ("🔄",),
-    "btn_restart": ("🔄",),
-    "btn_revise": ("✏", "🖊"),
-    "btn_send": ("📤", "✈", "➡"),
-    "btn_send_revision": ("📤", "✏"),
-    "btn_send_gift": ("🎁", "📤"),
-    "btn_claim_gift": ("🎁",),
-    "btn_claim_invite": ("🎁", "🤝"),
-    "btn_open_cases": ("🎁", "📦"),
-    "btn_open_lucky": ("🎁", "🍀"),
-    "btn_open_welcome": ("🎁", "👋"),
+    "btn_wallet": ("👛", "💼", "💳"),
+    "btn_pay": ("💳", "💸"),
+    "btn_paid": ("✅", "🤑"),
+    "btn_prices": ("🏷", "💰"),
+    "btn_phone": ("📞", "☎", "📱"),
+    "btn_renew": ("🔁", "🔄"),
+    "btn_restart": ("🔄", "🔁"),
+    "btn_revise": ("✍", "✏"),
+    "btn_send": ("📨", "✈", "📤"),
+    "btn_send_revision": ("📨", "✍"),
+    "btn_send_gift": ("💌", "🎁"),
+    "btn_claim_gift": ("🎁", "🥳"),
+    "btn_claim_invite": ("🤝", "🎁"),
+    "btn_open_cases": ("🎰", "🎲", "🎁"),
+    "btn_open_lucky": ("🍀", "🎰", "🎁"),
+    "btn_open_welcome": ("👋", "🎁"),
     "btn_chat_form": ("💬", "📝"),
-    "btn_template_later": ("⏰", "🕒"),
-    "dl_urgent": ("⚡", "🔥"),
-    "dl_normal": ("🕒", "⏰"),
-    "dl_relaxed": ("📅", "🗓"),
-    "ds_ours": ("✨", "🎨"),
+    "btn_template_later": ("⏳", "⏰"),
+    "dl_urgent": ("🔥", "⚡"),
+    "dl_normal": ("⏰", "🕒"),
+    "dl_relaxed": ("😌", "📅", "🗓"),
+    "ds_ours": ("🎨", "✨"),
     "ds_own": ("📎", "📁"),
     "fmt_pptx": ("📊",),
     "fmt_pdf": ("📄",),
     "fmt_png": ("🖼",),
     "fmt_canva": ("🎨",),
-    "fmt_gslides": ("📊",),
+    "fmt_gslides": ("📊", "📈"),
     "fmt_all": ("📦",),
-    "fmt_sending": ("📤",),
+    "fmt_sending": ("📤", "✈"),
     "slides_s10": ("📄",),
     "slides_s20": ("📑", "📄"),
     "slides_s30": ("📚", "📑"),
-    "x_text": ("📝",),
-    "x_notes": ("🗒", "📝"),
-    "x_humor": ("😄", "😂"),
+    "x_text": ("📝", "✍"),
+    "x_notes": ("🎤", "🗒"),
+    "x_humor": ("😂", "😄"),
 }
 
 # Цвет кнопок (Bot API 9.4, Premium не нужен): главное действие — синим, «да/готово» — зелёным, отмена — красным.
@@ -305,27 +314,33 @@ STYLES: dict[str, str] = {
 
 
 def _norm(emoji: str) -> str:
-    return emoji.replace("️", "").replace("‍", "").strip()
+    return emoji.replace("\ufe0f", "").replace("\u200d", "").strip()
 
 
-def pick_from_packs(packs: list[list[tuple[str, str]]]) -> dict[str, dict[str, dict[str, str]]]:
+def pick_from_packs(
+    packs: list[list[tuple[str, str]]], skip: set[str] | None = None
+) -> dict[str, dict[str, dict[str, str]]]:
     """packs — наборы по важности, в каждом пары (обычный эмодзи, id премиум-эмодзи).
-    Для каждой метки и кнопки берём первый подходящий: сначала по самому желанному эмодзи во всех наборах."""
-    index: dict[str, tuple[str, str]] = {}
+    Для каждой метки и кнопки — самый желанный по смыслу эмодзи из самого важного набора, где он есть.
+    Один и тот же значок стараемся не ставить двум разным вещам: если занят — берём другой вариант."""
+    index: dict[str, list[tuple[str, str]]] = {}
     for pack in packs:
         for base, emoji_id in pack:
-            index.setdefault(_norm(base), (emoji_id, base))
+            index.setdefault(_norm(base), []).append((emoji_id, base))
     result: dict[str, dict[str, dict[str, str]]] = {"marks": {}, "buttons": {}}
     buttons = set(button_keys().values())
+    used: set[str] = set()
     for key, wanted in PREFER.items():
+        if skip and key in skip:
+            continue
         group = "marks" if key in MARKS else "buttons" if key in buttons else ""
         if not group:
             continue
-        for w in wanted:
-            hit = index.get(_norm(w))
-            if hit:
-                result[group][key] = {"id": hit[0], "alt": hit[1]}
-                break
+        options = [o for w in wanted for o in index.get(_norm(w), [])]
+        hit = next((o for o in options if o[0] not in used), options[0] if options else None)
+        if hit:
+            used.add(hit[0])
+            result[group][key] = {"id": hit[0], "alt": hit[1]}
     return result
 
 
@@ -348,12 +363,38 @@ def pack_name(arg: str) -> str:
     return arg.rstrip("/").rsplit("/", 1)[-1].split("?")[0].strip()
 
 
+def _meta_path(store: EmojiStore) -> Path:
+    return store.path.with_name("emoji_meta.json")
+
+
+def read_meta(store: EmojiStore) -> dict[str, Any]:
+    try:
+        data = json.loads(_meta_path(store).read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def write_meta(store: EmojiStore, meta: dict[str, Any]) -> None:
+    _meta_path(store).write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def mark_manual(store: EmojiStore, key: str, on: bool = True) -> None:
+    """Владелец выбрал эмодзи сам (/emoji) — автоподбор его больше не трогает."""
+    meta = read_meta(store)
+    manual = set(meta.get("manual") or [])
+    manual.add(key) if on else manual.discard(key)
+    meta["manual"] = sorted(manual)
+    write_meta(store, meta)
+
+
 async def decorate(
     bot: Bot, store: EmojiStore, names: list[str]
 ) -> tuple[dict[str, dict[str, dict[str, str]]], list[str]]:
-    """Подобрать эмодзи из наборов и сохранить разом. Подобранное заменяет прежнее, остальное остаётся."""
+    """Подобрать эмодзи из наборов и сохранить разом. Выбранное владельцем вручную не трогаем."""
     packs, missing = await load_packs(bot, names)
-    picked = pick_from_packs(packs)
+    meta = read_meta(store)
+    picked = pick_from_packs(packs, skip=set(meta.get("manual") or []))
     data = {g: dict(v) for g, v in store.data().items()}
     for group, items in picked.items():
         data.setdefault(group, {}).update(items)
@@ -361,6 +402,9 @@ async def decorate(
     tmp = store.path.with_suffix(".tmp")
     tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     tmp.replace(store.path)
+    meta["auto"] = AUTO_VERSION
+    meta["packs"] = [n for n in names if n not in missing]
+    write_meta(store, meta)
     return picked, missing
 
 
@@ -379,25 +423,27 @@ def summary(picked: dict[str, dict[str, dict[str, str]]], names: list[str], miss
         f"В сообщениях ({len(picked['marks'])}): {show(picked['marks'])}",
         f"На кнопках ({len(picked['buttons'])}): {show(picked['buttons'])}",
         "",
-        "Главные кнопки теперь цветные: заказать и оплатить — синие, «нравится» и подарки — зелёные, отмена — красная.",
-        "Другой набор: <code>/emojipack ссылка_на_набор</code>. Поменять одну: <code>/emoji</code>.",
+        "Главные кнопки цветные: заказать и оплатить — синие, «нравится» и подарки — зелёные, отмена — красная.",
+        "Другой набор: <code>/emojipack</code> и вставьте пару эмодзи из него. Поменять одну: <code>/emoji</code>.",
     ]
     return "\n".join(lines)
 
 
 async def autodecorate(bot: Bot, content_dir: Path, admin_id: int | None) -> None:
-    """При первом запуске (оформления ещё нет) — подобрать из наборов по умолчанию и прислать владельцу итог."""
+    """При запуске: оформления нет или подбор с тех пор улучшили — подобрать заново и прислать владельцу итог."""
     store = EmojiStore(Path(content_dir) / "emoji.json")
-    if store.path.exists():
+    meta = read_meta(store)
+    if store.path.exists() and int(meta.get("auto") or (1 if store.path.exists() else 0)) >= AUTO_VERSION:
         return
+    names = list(DEFAULT_PACKS)
     try:
-        picked, missing = await decorate(bot, store, list(DEFAULT_PACKS))
+        picked, missing = await decorate(bot, store, names)
     except Exception:
         log.exception("Оформление из наборов не удалось")
         return
     log.info("Премиум-эмодзи подобраны: %s в текстах, %s на кнопках", len(picked["marks"]), len(picked["buttons"]))
     if admin_id:
         try:
-            await bot.send_message(admin_id, summary(picked, list(DEFAULT_PACKS), missing))
+            await bot.send_message(admin_id, summary(picked, names, missing))
         except Exception as e:
             log.warning("Итог оформления не отправлен: %s", e)
