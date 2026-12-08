@@ -132,8 +132,9 @@ def button_keys() -> dict[str, str]:
 _BUTTONS: dict[str, str] | None = None
 
 
-def _with_icons(markup: Any, icons: dict[str, dict[str, str]]) -> Any:
-    if not icons or not isinstance(markup, (ReplyKeyboardMarkup, InlineKeyboardMarkup)):
+def _with_icons(markup: Any, icons: dict[str, dict[str, str]], with_icons: bool = True) -> Any:
+    """Значки (премиум-эмодзи) и цвет кнопок. Цвет работает и без Premium, значки — только с ним."""
+    if not isinstance(markup, (ReplyKeyboardMarkup, InlineKeyboardMarkup)):
         return markup
     keys = button_keys()
     attr = "keyboard" if isinstance(markup, ReplyKeyboardMarkup) else "inline_keyboard"
@@ -142,10 +143,15 @@ def _with_icons(markup: Any, icons: dict[str, dict[str, str]]) -> Any:
     for row in getattr(markup, attr):
         new_row = []
         for btn in row:
-            key = keys.get(btn.text)
-            item = icons.get(key or "")
+            key = keys.get(btn.text) or ""
+            item = icons.get(key) if with_icons else None
+            upd: dict[str, Any] = {}
             if item and item.get("id") and not getattr(btn, "icon_custom_emoji_id", None):
-                btn = btn.model_copy(update={"icon_custom_emoji_id": item["id"]})
+                upd["icon_custom_emoji_id"] = item["id"]
+            if key in STYLES and not getattr(btn, "style", None):
+                upd["style"] = STYLES[key]
+            if upd:
+                btn = btn.model_copy(update=upd)
                 changed = True
             new_row.append(btn)
         rows.append(new_row)
@@ -155,6 +161,7 @@ def _with_icons(markup: Any, icons: dict[str, dict[str, str]]) -> Any:
 class PremiumEmojiMiddleware(BaseRequestMiddleware):
     def __init__(self, store: EmojiStore) -> None:
         self.store = store
+        self.icons_on = True
 
     async def __call__(
         self,
@@ -184,7 +191,7 @@ class PremiumEmojiMiddleware(BaseRequestMiddleware):
             if isinstance(value, str) and "⟦" in value:
                 update[field] = render(value, data["marks"], premium)
         if markup is not None and premium:
-            new = _with_icons(markup, data["buttons"])
+            new = _with_icons(markup, data["buttons"], with_icons=self.icons_on)
             if new is not markup:
                 update["reply_markup"] = new
         return method.model_copy(update=update) if update else method
@@ -194,3 +201,203 @@ def install(bot: Bot, content_dir: Path) -> EmojiStore:
     store = EmojiStore(Path(content_dir) / "emoji.json")
     bot.session.middleware(PremiumEmojiMiddleware(store))
     return store
+
+
+# --- Оформление целиком из наборов эмодзи: владелец ничего не выбирает по одному ---
+
+# Наборы по умолчанию: «адаптивные» эмодзи сами красятся в цвет текста (чёрные в светлой теме, белые в тёмной) —
+# ровно наш монохромный стиль. Первые в списке важнее.
+DEFAULT_PACKS = ("AdaptiveIcons", "AdaptiveLines", "AdaptivePremium", "TgPremiumIcons")
+
+# Что подходит к каждой метке и кнопке — обычные эмодзи, к которым привязаны эмодзи набора (по порядку предпочтения)
+PREFER: dict[str, tuple[str, ...]] = {
+    # метки в текстах
+    "logo": ("💎", "✨", "⭐", "🌟", "⚡"),
+    "price": ("💰", "💵", "💳", "🏷", "💲"),
+    "pack": ("📦", "🗂", "🎁"),
+    "gift": ("🎁", "🎉", "🎀"),
+    "works": ("🖼", "🎨", "📊", "👀"),
+    "help": ("💬", "❓", "🆘", "📞"),
+    "order": ("📝", "✍", "📥", "✅"),
+    "cover": ("🖼", "🎨", "✨"),
+    "paid": ("✅", "💳", "💰"),
+    "done": ("🎉", "✅", "🏁", "🏆"),
+    "revise": ("✏", "🖊", "🔄", "🛠"),
+    "orders": ("📋", "🗂", "📁"),
+    "star": ("⭐", "🌟"),
+    "points": ("🪙", "💰", "⭐"),
+    # кнопки
+    "btn_new": ("➕", "✨", "📝"),
+    "btn_app": ("📱", "🚀"),
+    "btn_open_app": ("📱", "🚀"),
+    "btn_menu": ("🏠", "☰", "📋"),
+    "btn_ask": ("💬", "❓"),
+    "btn_help": ("❓", "💬"),
+    "btn_cancel": ("❌", "✖", "🚫"),
+    "btn_hide": ("🙈", "✖", "🗑"),
+    "btn_done": ("✅", "👍"),
+    "btn_all_good": ("👍", "✅"),
+    "btn_cover_ok": ("👍", "❤", "✅"),
+    "btn_cover_change": ("🔄", "✏"),
+    "btn_cover_complete": ("✅", "📝"),
+    "btn_examples": ("🖼", "👀"),
+    "btn_view": ("👀", "🖼"),
+    "btn_get_files": ("📥", "⬇", "📁"),
+    "btn_language": ("🌐", "🌍"),
+    "btn_next": ("➡", "▶"),
+    "btn_skip": ("⏭", "➡"),
+    "btn_orders": ("📋", "🗂", "📁"),
+    "btn_packages": ("📦", "🗂"),
+    "btn_wallet": ("👛", "💳", "💰"),
+    "btn_pay": ("💳", "💰"),
+    "btn_paid": ("✅", "💳"),
+    "btn_prices": ("💰", "🏷"),
+    "btn_phone": ("📞", "📱"),
+    "btn_renew": ("🔄",),
+    "btn_restart": ("🔄",),
+    "btn_revise": ("✏", "🖊"),
+    "btn_send": ("📤", "✈", "➡"),
+    "btn_send_revision": ("📤", "✏"),
+    "btn_send_gift": ("🎁", "📤"),
+    "btn_claim_gift": ("🎁",),
+    "btn_claim_invite": ("🎁", "🤝"),
+    "btn_open_cases": ("🎁", "📦"),
+    "btn_open_lucky": ("🎁", "🍀"),
+    "btn_open_welcome": ("🎁", "👋"),
+    "btn_chat_form": ("💬", "📝"),
+    "btn_template_later": ("⏰", "🕒"),
+    "dl_urgent": ("⚡", "🔥"),
+    "dl_normal": ("🕒", "⏰"),
+    "dl_relaxed": ("📅", "🗓"),
+    "ds_ours": ("✨", "🎨"),
+    "ds_own": ("📎", "📁"),
+    "fmt_pptx": ("📊",),
+    "fmt_pdf": ("📄",),
+    "fmt_png": ("🖼",),
+    "fmt_canva": ("🎨",),
+    "fmt_gslides": ("📊",),
+    "fmt_all": ("📦",),
+    "fmt_sending": ("📤",),
+    "slides_s10": ("📄",),
+    "slides_s20": ("📑", "📄"),
+    "slides_s30": ("📚", "📑"),
+    "x_text": ("📝",),
+    "x_notes": ("🗒", "📝"),
+    "x_humor": ("😄", "😂"),
+}
+
+# Цвет кнопок (Bot API 9.4, Premium не нужен): главное действие — синим, «да/готово» — зелёным, отмена — красным.
+STYLES: dict[str, str] = {
+    "btn_new": "primary",
+    "btn_pay": "primary",
+    "btn_open_app": "primary",
+    "btn_app": "primary",
+    "btn_cover_complete": "primary",
+    "btn_send_revision": "primary",
+    "btn_claim_gift": "success",
+    "btn_claim_invite": "success",
+    "btn_open_welcome": "success",
+    "btn_cover_ok": "success",
+    "btn_all_good": "success",
+    "btn_paid": "success",
+    "btn_cancel": "danger",
+}
+
+
+def _norm(emoji: str) -> str:
+    return emoji.replace("️", "").replace("‍", "").strip()
+
+
+def pick_from_packs(packs: list[list[tuple[str, str]]]) -> dict[str, dict[str, dict[str, str]]]:
+    """packs — наборы по важности, в каждом пары (обычный эмодзи, id премиум-эмодзи).
+    Для каждой метки и кнопки берём первый подходящий: сначала по самому желанному эмодзи во всех наборах."""
+    index: dict[str, tuple[str, str]] = {}
+    for pack in packs:
+        for base, emoji_id in pack:
+            index.setdefault(_norm(base), (emoji_id, base))
+    result: dict[str, dict[str, dict[str, str]]] = {"marks": {}, "buttons": {}}
+    buttons = set(button_keys().values())
+    for key, wanted in PREFER.items():
+        group = "marks" if key in MARKS else "buttons" if key in buttons else ""
+        if not group:
+            continue
+        for w in wanted:
+            hit = index.get(_norm(w))
+            if hit:
+                result[group][key] = {"id": hit[0], "alt": hit[1]}
+                break
+    return result
+
+
+async def load_packs(bot: Bot, names: list[str]) -> tuple[list[list[tuple[str, str]]], list[str]]:
+    """Скачать наборы по именам. Возвращает наборы и имена, которые не нашлись."""
+    packs: list[list[tuple[str, str]]] = []
+    missing: list[str] = []
+    for name in names:
+        try:
+            st = await bot.get_sticker_set(name)
+        except Exception:
+            missing.append(name)
+            continue
+        packs.append([(s.emoji or "", s.custom_emoji_id) for s in st.stickers if s.custom_emoji_id])
+    return packs, missing
+
+
+def pack_name(arg: str) -> str:
+    """t.me/addemoji/Name, https://t.me/addemoji/Name или просто Name → Name."""
+    return arg.rstrip("/").rsplit("/", 1)[-1].split("?")[0].strip()
+
+
+async def decorate(
+    bot: Bot, store: EmojiStore, names: list[str]
+) -> tuple[dict[str, dict[str, dict[str, str]]], list[str]]:
+    """Подобрать эмодзи из наборов и сохранить разом. Подобранное заменяет прежнее, остальное остаётся."""
+    packs, missing = await load_packs(bot, names)
+    picked = pick_from_packs(packs)
+    data = {g: dict(v) for g, v in store.data().items()}
+    for group, items in picked.items():
+        data.setdefault(group, {}).update(items)
+    store.path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = store.path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.replace(store.path)
+    return picked, missing
+
+
+def summary(picked: dict[str, dict[str, dict[str, str]]], names: list[str], missing: list[str]) -> str:
+    """Одно сообщение владельцу: что где теперь стоит."""
+
+    def show(items: dict[str, dict[str, str]]) -> str:
+        return " ".join(
+            f'<tg-emoji emoji-id="{v["id"]}">{html.escape(v.get("alt") or "⭐")}</tg-emoji>' for v in items.values()
+        )
+
+    used = [n for n in names if n not in missing]
+    lines = [
+        "<b>Оформление обновлено</b>",
+        f"Наборы: {', '.join(used) or '—'}" + (f" (не нашлись: {', '.join(missing)})" if missing else ""),
+        f"В сообщениях ({len(picked['marks'])}): {show(picked['marks'])}",
+        f"На кнопках ({len(picked['buttons'])}): {show(picked['buttons'])}",
+        "",
+        "Главные кнопки теперь цветные: заказать и оплатить — синие, «нравится» и подарки — зелёные, отмена — красная.",
+        "Другой набор: <code>/emojipack ссылка_на_набор</code>. Поменять одну: <code>/emoji</code>.",
+    ]
+    return "\n".join(lines)
+
+
+async def autodecorate(bot: Bot, content_dir: Path, admin_id: int | None) -> None:
+    """При первом запуске (оформления ещё нет) — подобрать из наборов по умолчанию и прислать владельцу итог."""
+    store = EmojiStore(Path(content_dir) / "emoji.json")
+    if store.path.exists():
+        return
+    try:
+        picked, missing = await decorate(bot, store, list(DEFAULT_PACKS))
+    except Exception:
+        log.exception("Оформление из наборов не удалось")
+        return
+    log.info("Премиум-эмодзи подобраны: %s в текстах, %s на кнопках", len(picked["marks"]), len(picked["buttons"]))
+    if admin_id:
+        try:
+            await bot.send_message(admin_id, summary(picked, list(DEFAULT_PACKS), missing))
+        except Exception as e:
+            log.warning("Итог оформления не отправлен: %s", e)

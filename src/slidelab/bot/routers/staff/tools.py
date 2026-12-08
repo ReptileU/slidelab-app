@@ -1,4 +1,4 @@
-"""Служебные команды: /emoji, /demo, /logo, /test, /mcp."""
+"""Служебные команды: /emoji, /emojipack, /demo, /logo, /test, /mcp."""
 
 import html
 
@@ -67,6 +67,27 @@ async def cmd_emoji(message: Message, command: CommandObject, settings: Settings
         f'Готово: <tg-emoji emoji-id="{found.custom_emoji_id}">{html.escape(alt or "⭐")}</tg-emoji> → '
         f"<code>{key}</code>. Клиенты увидят его в следующих сообщениях."
     )
+
+
+@router.message(Command("emojipack"))
+async def cmd_emojipack(message: Message, command: CommandObject, settings: Settings) -> None:
+    """/emojipack [ссылки на наборы] — оформить бота эмодзи из наборов разом (без выбора по одному).
+    Можно прислать вместе с командой премиум-эмодзи из нужных наборов. Пусто — наборы по умолчанию."""
+    from slidelab.telegram.premium import DEFAULT_PACKS, EmojiStore, decorate, pack_name, summary
+
+    if message.bot is None:
+        return
+    names = [pack_name(a) for a in (command.args or "").split() if not a.startswith("<")]
+    ids = [e.custom_emoji_id for e in (message.entities or []) if e.type == "custom_emoji" and e.custom_emoji_id]
+    if ids:
+        stickers = await message.bot.get_custom_emoji_stickers(ids[:200])
+        for st in stickers:
+            if st.set_name and st.set_name not in names:
+                names.append(st.set_name)
+    names = [n for n in names if n] or list(DEFAULT_PACKS)
+    store = EmojiStore(settings.content_dir / "emoji.json")
+    picked, missing = await decorate(message.bot, store, names)
+    await message.answer(summary(picked, names, missing))
 
 
 def strip_btn(key: str) -> str:

@@ -243,6 +243,7 @@ def main() -> None:
         dp["jobs"] = start_background(bot, dp, settings)
         dp["jobs"].append(asyncio.create_task(reset_menu_buttons(bot, dp["sessionmaker"], settings)))
         dp["jobs"].append(asyncio.create_task(app_link.publish(settings)))
+        dp["jobs"].append(asyncio.create_task(premium.autodecorate(bot, settings.content_dir, settings.admin_id)))
 
     async def on_shutdown() -> None:
         jobs = dp.workflow_data.get("jobs", [])
