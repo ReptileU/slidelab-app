@@ -108,9 +108,7 @@ class Waker:
     async def _post(self, text: str) -> bool:
         s = self.settings
         if not s.routine_fire_url or not s.routine_fire_token:
-            self.error = (
-                "не заданы ROUTINE_FIRE_URL и ROUTINE_FIRE_TOKEN в настройках бота (claude.ai/code/routines → задача → API)"
-            )
+            self.error = "не заданы ROUTINE_FIRE_URL и ROUTINE_FIRE_TOKEN в настройках бота (claude.ai/code/routines → задача → API)"
             return False
         headers = {
             "Authorization": f"Bearer {s.routine_fire_token.get_secret_value()}",
