@@ -20,7 +20,7 @@ router = Router(name="staff_tools")
 @router.message(Command("emoji"))
 async def cmd_emoji(message: Message, command: CommandObject, settings: Settings) -> None:
     """/emoji — премиум-эмодзи бота. /emoji <ключ> <премиум-эмодзи> — выбрать, /emoji <ключ> off — убрать."""
-    from slidelab.telegram.premium import MARKS, EmojiStore, button_keys
+    from slidelab.telegram.premium import MARKS, EmojiStore, button_keys, mark_manual
 
     store = EmojiStore(settings.content_dir / "emoji.json")
     data = store.data()
@@ -52,6 +52,7 @@ async def cmd_emoji(message: Message, command: CommandObject, settings: Settings
         return
     if len(parts) > 1 and parts[1].lower() == "off":
         store.set(group, key, None)
+        mark_manual(store, key, on=False)
         await message.answer(f"Убрал эмодзи у <code>{key}</code>.")
         return
     found = next((e for e in (message.entities or []) if e.type == "custom_emoji" and e.custom_emoji_id), None)
@@ -63,6 +64,7 @@ async def cmd_emoji(message: Message, command: CommandObject, settings: Settings
         return
     alt = found.extract_from(message.text or "") if hasattr(found, "extract_from") else ""
     store.set(group, key, found.custom_emoji_id, alt)
+    mark_manual(store, key)
     await message.answer(
         f'Готово: <tg-emoji emoji-id="{found.custom_emoji_id}">{html.escape(alt or "⭐")}</tg-emoji> → '
         f"<code>{key}</code>. Клиенты увидят его в следующих сообщениях."
