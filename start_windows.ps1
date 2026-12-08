@@ -72,7 +72,11 @@ if (Has "npm") {
         $installed = "node_modules\.package-lock.json"
         if (-not (Test-Path "node_modules") -or -not (Test-Path $installed) -or
             (Get-Item "package-lock.json").LastWriteTime -gt (Get-Item $installed).LastWriteTime) { npm ci --silent }
-        npm run build --silent | Out-Null
+        $buildLog = Join-Path $Logs "webapp_build.log"
+        cmd /c "npm run build > `"$buildLog`" 2>&1"
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "  Mini App НЕ собралась — работает прошлая версия. Ошибки: $buildLog" -ForegroundColor Red
+        }
         Pop-Location
     }
 }
