@@ -11,3 +11,8 @@ webapp/dist/
 tests/
 *.bat
 *.ps1
+
+# навыки Claude Code — серверу не нужны
+.claude/
+skills-lock.json
+DESIGN.md
