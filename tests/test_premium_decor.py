@@ -43,8 +43,9 @@ def test_pack_name_from_link() -> None:
 
 
 def test_pick_avoids_same_icon_twice_and_skips_manual() -> None:
-    packs = [[("📋", "list"), ("🗂", "folders"), ("💳", "card"), ("💸", "money")]]
-    picked = premium.pick_from_packs(packs, skip={"btn_pay"})
-    assert picked["marks"]["orders"]["id"] == "list"
-    assert picked["buttons"]["btn_orders"]["id"] == "folders"  # 📋 уже занят — берём следующий по смыслу
-    assert "btn_pay" not in picked["buttons"]  # выбран вручную — не трогаем
+    packs = [[("💳", "card"), ("💸", "money"), ("🤑", "rich")]]
+    picked = premium.pick_from_packs(packs, skip={"btn_wallet"})
+    assert picked["marks"]["price"]["id"] == "money"
+    assert picked["marks"]["paid"]["id"] == "rich"
+    assert picked["buttons"]["btn_pay"]["id"] == "card"  # 💸 уже у цены — берём следующий по смыслу
+    assert "btn_wallet" not in picked["buttons"]  # выбран вручную — не трогаем
