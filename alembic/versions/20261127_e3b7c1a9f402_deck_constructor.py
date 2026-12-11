@@ -57,9 +57,7 @@ def upgrade() -> None:
     op.create_table(
         "credits_ledger",
         sa.Column("id", BigInt, primary_key=True),
-        sa.Column(
-            "user_id", BigInt, sa.ForeignKey("users.id", name="fk_credits_ledger_user_id_users"), nullable=False
-        ),
+        sa.Column("user_id", BigInt, sa.ForeignKey("users.id", name="fk_credits_ledger_user_id_users"), nullable=False),
         sa.Column("delta", BigInt, nullable=False),
         sa.Column("reason", sa.String(32), nullable=False),
         sa.Column("action", sa.String(32), nullable=True),
