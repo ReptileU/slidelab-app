@@ -29,14 +29,15 @@ jobs:
       - run: uv run mypy src
       - name: Тесты на SQLite
         run: uv run pytest -q
-      - name: Тесты на PostgreSQL
-        run: uv run pytest -q
-        env:
-          TEST_DATABASE_URL: postgresql+asyncpg://slidelab:slidelab@localhost:5432/slidelab_test
+      # Миграции — на пустой базе, до тестов: тесты создают таблицы сами, и после них upgrade падал бы
       - name: Миграции совпадают с моделями
         run: uv run alembic upgrade head && uv run alembic check
         env:
           DATABASE_URL: postgresql+asyncpg://slidelab:slidelab@localhost:5432/slidelab_test
+      - name: Тесты на PostgreSQL
+        run: uv run pytest -q
+        env:
+          TEST_DATABASE_URL: postgresql+asyncpg://slidelab:slidelab@localhost:5432/slidelab_test
 
   webapp:
     runs-on: ubuntu-latest
