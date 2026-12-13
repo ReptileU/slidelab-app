@@ -16,3 +16,4 @@ tests/
 .claude/
 skills-lock.json
 DESIGN.md
+deploy/

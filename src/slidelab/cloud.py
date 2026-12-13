@@ -1,4 +1,4 @@
-"""Облако (Render и т.п.): бот, API и Mini App — в одном процессе, без компьютера.
+"""Облако (любой сервер или хостинг с Docker): бот, API и Mini App — в одном процессе, без компьютера.
 
     uv run uvicorn --factory slidelab.cloud:create_app --host 0.0.0.0 --port $PORT
 
@@ -44,11 +44,22 @@ from slidelab.telegram import premium
 log = logging.getLogger("slidelab.cloud")
 
 
+def service_url(env: dict[str, str]) -> str:
+    """Публичный адрес сервиса. PUBLIC_URL задаётся вручную на любом сервере (свой домен, VPS);
+    без него — адрес, который сообщает хостинг: Render (RENDER_EXTERNAL_URL) или Railway (RAILWAY_PUBLIC_DOMAIN)."""
+    url = (env.get("PUBLIC_URL") or env.get("RENDER_EXTERNAL_URL") or "").strip()
+    if not url and (domain := (env.get("RAILWAY_PUBLIC_DOMAIN") or "").strip()):
+        url = domain
+    if url and "://" not in url:
+        url = "https://" + url
+    return url.rstrip("/")
+
+
 def with_service_url(settings: Settings, env: dict[str, str] | None = None) -> Settings:
-    """Render сам сообщает адрес сервиса (RENDER_EXTERNAL_URL) — из него webhook и ссылка на Mini App,
-    если их не вписали вручную."""
+    """Из адреса сервиса — webhook и ссылка на Mini App, если их не вписали вручную.
+    Так бот переезжает на другой сервер или домен сменой одной переменной PUBLIC_URL."""
     env = dict(os.environ) if env is None else env
-    url = (env.get("RENDER_EXTERNAL_URL") or "").rstrip("/")
+    url = service_url(env)
     if not url:
         return settings
     update: dict[str, object] = {}

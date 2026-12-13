@@ -426,6 +426,18 @@ def test_render_service_url_becomes_webhook_and_webapp() -> None:
     assert with_service_url(base, {}) is base  # не в облаке — ничего не меняем
 
 
+def test_service_url_from_any_host() -> None:
+    from slidelab.cloud import service_url
+
+    assert service_url({"PUBLIC_URL": "https://bot.slidelab.uz/"}) == "https://bot.slidelab.uz"
+    assert service_url({"PUBLIC_URL": "bot.slidelab.uz"}) == "https://bot.slidelab.uz"
+    assert service_url({"RAILWAY_PUBLIC_DOMAIN": "slidelab.up.railway.app"}) == "https://slidelab.up.railway.app"
+    # свой домен важнее адреса, который даёт хостинг
+    both = {"PUBLIC_URL": "https://bot.slidelab.uz", "RENDER_EXTERNAL_URL": "https://slidelab.onrender.com"}
+    assert service_url(both) == "https://bot.slidelab.uz"
+    assert service_url({}) == ""
+
+
 async def test_docs_hidden_and_rate_limited(env: dict[str, Any]) -> None:
     from slidelab.api.main import RateLimit
 

@@ -192,5 +192,5 @@ async def cmd_mcp(message: Message, settings: Settings) -> None:
         "🔌 <b>Коннектор SlideLab для Claude</b>\n\n"
         f"<code>{html.escape(base + path + '/')}</code>\n\n"
         "claude.ai → Настройки → Коннекторы → Добавить свой коннектор → название SlideLab, этот адрес.\n"
-        "Адрес — как пароль: никому не пересылайте. Поменять — сменить PIPELINE_KEY в Render."
+        "Адрес — как пароль: никому не пересылайте. Поменять — сменить PIPELINE_KEY в настройках сервера."
     )
