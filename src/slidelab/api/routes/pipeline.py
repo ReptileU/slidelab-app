@@ -5,12 +5,16 @@
     GET  /pipeline/orders/{id}                  — список файлов заказа
     GET  /pipeline/orders/{id}/file?path=…      — скачать файл (brief.json, notes.md, files/…, edits/…, work.json)
     PUT  /pipeline/orders/{id}/file?path=…      — положить файл: только work.json и review/… (claim, review, failed)
+    PUT  /pipeline/upload/{id}/{имя}?exp=…&sig=… — загрузить файл результата в review/ по разовой ссылке
+                                                  (её выдаёт инструмент MCP upload_link; ключ не нужен)
 
 Ключ — заголовок X-Pipeline-Key (PIPELINE_KEY в настройках сервера). Без ключа маршрутов нет.
 """
 
+import hashlib
 import hmac
 import json
+import time
 from pathlib import Path, PurePosixPath
 from typing import Annotated, Any
 
@@ -112,3 +116,35 @@ async def put_file(order_id: int, path: str, request: Request, settings: KeyDep)
     tmp.write_bytes(body)
     tmp.replace(target)  # бот не увидит недописанный review.json
     return {"ok": True, "path": rel, "size": len(body)}
+
+
+RESERVED = ("review.json", "failed.json", "claim.json")
+
+
+def upload_sig(key: str, order_id: int, name: str, exp: int) -> str:
+    return hmac.new(key.encode(), f"upload|{order_id}|{name}|{exp}".encode(), hashlib.sha256).hexdigest()
+
+
+@router.put("/upload/{order_id}/{name}")
+async def upload(
+    order_id: int, name: str, exp: int, sig: str, request: Request, settings: SettingsDep
+) -> dict[str, Any]:
+    """Разовая ссылка на загрузку: большие PPTX/PDF/PNG задача отправляет сюда curl'ом, а не base64 в MCP."""
+    key = settings.pipeline_key.get_secret_value() if settings.pipeline_key else ""
+    if not key or exp < time.time() or not hmac.compare_digest(sig, upload_sig(key, order_id, name, exp)):
+        raise HTTPException(
+            status_code=403, detail="Ссылка недействительна или устарела — возьмите новую (upload_link)"
+        )
+    if "/" in name or "\\" in name or name in RESERVED or name.startswith("."):
+        raise HTTPException(status_code=400, detail="Плохое имя файла")
+    target = _order_dir(settings, order_id) / "review" / name
+    body = await request.body()
+    if not body:
+        raise HTTPException(status_code=400, detail="Пустой файл")
+    if len(body) > MAX_UPLOAD:
+        raise HTTPException(status_code=413, detail="Больше 25 МБ — дайте ссылку в submit_result(urls=…)")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp = target.with_name(target.name + ".part")
+    tmp.write_bytes(body)
+    tmp.replace(target)
+    return {"ok": True, "name": name, "size": len(body)}

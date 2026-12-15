@@ -97,3 +97,37 @@ async def test_orders_through_mcp(tmp_path: Path, order: Path) -> None:
         # чужой адрес — ничего
         r = await c.post("/mcp/wrong/", headers=HEADERS, json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         assert r.status_code == 404
+
+
+async def test_upload_link_for_big_files(tmp_path: Path, order: Path) -> None:
+    """Большой PPTX/PDF задача загружает curl'ом по разовой ссылке, а не base64 в аргументе."""
+    from urllib.parse import urlsplit
+
+    from slidelab.api.routes import pipeline
+
+    s = settings(tmp_path)
+    s.webhook_url = "https://bot.example"
+    path = mcp_path(s)
+    assert path
+    app = FastAPI()
+    app.state.settings = s
+    app.include_router(pipeline.router)
+    app.mount(path, LazyMCP(build(s)))
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://bot") as c:
+        await call(
+            c, path + "/", "initialize",
+            {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "1"}},
+        )  # fmt: skip
+        args = {"name": "upload_link", "arguments": {"order_id": 5, "name": "Тема.pptx"}}
+        link = (await call(c, path + "/", "tools/call", args))["result"]["structuredContent"]
+        assert link["url"].startswith("https://bot.example/pipeline/upload/5/") and "pk" not in link["url"]
+        u = urlsplit(link["url"])
+        rel = f"{u.path}?{u.query}"
+        r = await c.put(rel, content=b"P" * 3_000_000)
+        assert r.status_code == 200, r.text
+        assert (order / "review" / "Тема.pptx").stat().st_size == 3_000_000
+        # подделанная подпись и чужой заказ не проходят
+        assert (await c.put(rel.replace("sig=", "sig=0"), content=b"x")).status_code == 403
+        assert (await c.put(rel.replace("/upload/5/", "/upload/6/"), content=b"x")).status_code == 403
+        args = {"name": "upload_link", "arguments": {"order_id": 5, "name": "review.json"}}
+        assert (await call(c, path + "/", "tools/call", args))["result"].get("isError")

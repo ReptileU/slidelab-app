@@ -14,6 +14,7 @@ import base64
 import hashlib
 import json
 import mimetypes
+import time
 from datetime import datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -35,6 +36,7 @@ status.json (stage: cover_todo / deck_todo / edit_todo — нужна работ
 cover_sent / cover_ok — у клиента; done — готово), notes.md (правки: последние записи главные),
 files/ (материалы клиента), edits/ (скриншоты к правкам), work.json (твой рабочий файл),
 review/ (результат на проверку). Порядок: list_orders → get_order → claim_order → работа →
+файлы результата: upload_link + curl (большие) или put_review_file (маленькие) →
 submit_result (или report_failure). Клиентам бот отправляет сам после проверки владельцем."""
 
 
@@ -191,6 +193,27 @@ def build(settings: Settings) -> MCPServer:
         data = base64.b64decode(content_base64, validate=True)
         orders.write(orders.writable(order_id, f"review/{name}"), data)
         return {"ok": True, "name": name, "size": len(data)}
+
+    @server.tool(
+        description="Разовая ссылка (2 часа), чтобы загрузить БОЛЬШОЙ файл результата (PPTX, PDF, PNG) в review/ "
+        "одной командой curl из своей среды: curl -fsS -T '<файл>' '<url>'. Используй вместо put_review_file для "
+        "файлов больше ~100 КБ. Потом перечисли имя в submit_result(files=[…])."
+    )
+    def upload_link(order_id: int, name: str) -> dict[str, Any]:
+        from urllib.parse import quote
+
+        from slidelab.api.routes.pipeline import RESERVED, upload_sig
+
+        if "/" in name or "\\" in name or name in RESERVED or name.startswith("."):
+            raise ValueError("Имя файла без папок; review.json/failed.json — через submit_result/report_failure")
+        orders.dir(order_id)
+        base = (settings.webhook_url or settings.webapp_url or "").rstrip("/")
+        if not base.startswith("https://") or not settings.pipeline_key:
+            raise ValueError("У бота нет внешнего адреса — загрузите файл через put_review_file")
+        exp = int(time.time()) + 2 * 3600
+        sig = upload_sig(settings.pipeline_key.get_secret_value(), order_id, name, exp)
+        url = f"{base}/pipeline/upload/{order_id}/{quote(name)}?exp={exp}&sig={sig}"
+        return {"url": url, "command": f"curl -fsS -T '<путь к файлу>' '{url}'", "valid_hours": 2}
 
     @server.tool(
         description="Сдать результат владельцу на проверку (пишет review/review.json — последним шагом). "
