@@ -164,3 +164,24 @@ async def check_packages(notifier: Notifier, session: AsyncSession, now: datetim
         await session.commit()
         sent += 1
     return sent
+
+
+KEEPALIVE_EVERY = 600  # секунд: бесплатный Render засыпает через 15 минут без входящих запросов
+
+
+async def keep_awake(url: str) -> None:
+    """Сам себя будит через внешний адрес: запрос идёт через прокси Render и считается входящим,
+    поэтому сервис не засыпает, а Mini App и бот отвечают сразу (без экрана «SERVICE WAKING UP»)."""
+    import aiohttp
+
+    target = url.rstrip("/") + "/api/health"
+    while True:
+        await asyncio.sleep(KEEPALIVE_EVERY)
+        try:
+            async with (
+                aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=60)) as http,
+                http.get(target) as resp,
+            ):
+                await resp.read()
+        except Exception:
+            log.warning("Самопинг %s не прошёл", target)

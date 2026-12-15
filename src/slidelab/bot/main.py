@@ -7,6 +7,7 @@ WEBHOOK_URL=https://… в .env              — вебхук (сервер)
 import asyncio
 import contextlib
 import logging
+import os
 
 from aiogram import Bot, Dispatcher, Router
 from aiogram.client.default import DefaultBotProperties
@@ -196,6 +197,8 @@ def start_background(bot: Bot, dp: Dispatcher, settings: Settings) -> list["asyn
     ]
     if settings.admin_id and settings.channel:
         jobs.append(asyncio.create_task(publisher.loop(bot)))
+    if settings.webhook_url and os.environ.get("RENDER"):  # только на Render: не даём сервису уснуть
+        jobs.append(asyncio.create_task(tasks.keep_awake(settings.webhook_url)))
     if designer_worker.enabled(settings):  # ключ Claude API задан — заказы делаются сразу, без расписания
         jobs.append(asyncio.create_task(designer_worker.watch_orders(sm, settings)))
     if settings.pipeline_key:  # без ключей задачи будильник всё равно работает — чтобы сказать команде, что заказ ждёт
