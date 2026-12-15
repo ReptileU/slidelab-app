@@ -29,6 +29,8 @@ log = logging.getLogger(__name__)
 
 EVERY = 15  # секунд
 REPEAT = timedelta(minutes=25)
+WARN_AGAIN = timedelta(hours=12)  # «не смог позвать дизайнера» по тому же заказу и стадии — не чаще
+WARN_FILE = "wake_warned.json"
 BETA = "experimental-cc-routine-2026-04-01"
 
 
@@ -78,18 +80,34 @@ class Waker:
                 self.seen[key] = now
                 self.alerted.discard(key)
             return [i for i, _ in due]
-        await self._warn([k for k in due if k not in self.alerted])
+        await self._warn([k for k in due if k not in self.alerted and not self._warned_recently(k, now)])
         return []
+
+    def _warned_recently(self, key: tuple[int, str], now: datetime) -> bool:
+        """Отметка лежит в папке заказа, а не в памяти: бесплатный Render засыпает и перезапускается,
+        и раньше после каждого пробуждения команда получала то же предупреждение заново."""
+        data = self.pipeline._read_json(self.pipeline.dir(key[0]) / "review" / WARN_FILE)
+        try:
+            when = datetime.fromisoformat(str(data.get("at", "")))
+        except ValueError:
+            return False
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=now.tzinfo)
+        return data.get("stage") == key[1] and now - when < WARN_AGAIN
 
     async def _warn(self, keys: list[tuple[int, str]]) -> None:
         if not keys or self.alert is None:
             return
         self.alerted.update(keys)
+        for order_id, stage in keys:
+            rv = self.pipeline.dir(order_id) / "review"
+            rv.mkdir(parents=True, exist_ok=True)
+            self.pipeline._write_json(rv / WARN_FILE, {"stage": stage, "at": self.now().isoformat()})
         orders = ", ".join(f"#{i} ({stage})" for i, stage in keys)
         why = self.error or "задача-дизайнер не ответила"
         await self.alert(
             f"⚠️ Заказ {orders} ждёт дизайнера, но бот не смог его позвать: {why}.\n"
-            "Бот будет пробовать снова каждые 15 секунд и напишет ещё раз, если заказ снова застрянет."
+            "Бот будет пробовать снова сам; про этот заказ напомнит не раньше чем через 12 часов."
         )
 
     def _text(self, due: list[tuple[int, str]]) -> str:
