@@ -203,7 +203,7 @@ def start_background(bot: Bot, dp: Dispatcher, settings: Settings) -> list["asyn
         async def alert(text: str) -> None:
             if settings.staff_chat_id is not None:
                 with contextlib.suppress(Exception):
-                    await bot.send_message(settings.staff_chat_id, text)
+                    await bot.send_message(settings.staff_chat_id, text, disable_web_page_preview=True)
 
         jobs.append(asyncio.create_task(wakeup.loop(sm, settings, alert=alert)))
     return jobs
