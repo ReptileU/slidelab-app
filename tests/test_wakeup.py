@@ -73,6 +73,23 @@ async def test_failed_fire_retries_next_check(
     assert await waker.check(session) == [order.id]
 
 
+async def test_silent_without_keys(
+    session: AsyncSession, clock: FakeClock, make_user: Callable[..., Any], tmp_path: Path
+) -> None:
+    alerts: list[str] = []
+
+    async def alert(text: str) -> None:
+        alerts.append(text)
+
+    await new_order(session, clock, make_user)
+    await session.commit()
+    s = settings(tmp_path)
+    s.routine_fire_url = None  # ключей нет — заказы берёт задача по расписанию
+    waker = Waker(s, now=clock, alert=alert)
+    assert await waker.check(session) == []
+    assert alerts == []
+
+
 async def test_tells_staff_once_when_cannot_wake(
     session: AsyncSession, clock: FakeClock, make_user: Callable[..., Any], tmp_path: Path
 ) -> None:
@@ -84,19 +101,26 @@ async def test_tells_staff_once_when_cannot_wake(
     order = await new_order(session, clock, make_user)
     await session.commit()
     s = settings(tmp_path)
-    s.routine_fire_url = None  # ключи задачи не заданы в Render
-    waker = Waker(s, now=clock, alert=alert)
+
+    def make() -> Waker:
+        w = Waker(s, now=clock, alert=alert)
+
+        async def broken(text: str) -> bool:
+            w.error = "API задач ответил 500"
+            return False
+
+        w.fire = broken
+        return w
+
+    waker = make()
     assert await waker.check(session) == []
-    assert len(alerts) == 1 and f"#{order.id} (cover_todo)" in alerts[0] and "ROUTINE_FIRE_URL" in alerts[0]
-    assert "tok" not in alerts[0]
+    assert len(alerts) == 1 and f"#{order.id} (cover_todo)" in alerts[0] and "500" in alerts[0]
     clock.advance(seconds=15)
     assert await waker.check(session) == []
     assert len(alerts) == 1  # не спамим каждые 15 секунд
     # бот перезапустился (Render проснулся) — память пустая, но повтор не шлём
-    restarted = Waker(s, now=clock, alert=alert)
-    assert await restarted.check(session) == []
+    assert await make().check(session) == []
     assert len(alerts) == 1
     clock.advance(hours=13)
-    again = Waker(s, now=clock, alert=alert)
-    await again.check(session)
+    await make().check(session)
     assert len(alerts) == 2  # через 12 часов — напомнить можно

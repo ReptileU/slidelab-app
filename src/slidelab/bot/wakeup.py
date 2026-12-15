@@ -80,6 +80,11 @@ class Waker:
                 self.seen[key] = now
                 self.alerted.discard(key)
             return [i for i, _ in due]
+        if not self.settings.routine_fire_url or not self.settings.routine_fire_token:
+            # ключей нет — заказы берёт задача по расписанию (раз в час); молчим, это не ошибка
+            for key in due:
+                self.seen[key] = now
+            return []
         await self._warn([k for k in due if k not in self.alerted and not self._warned_recently(k, now)])
         return []
 
