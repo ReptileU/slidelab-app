@@ -92,3 +92,11 @@ async def test_tells_staff_once_when_cannot_wake(
     clock.advance(seconds=15)
     assert await waker.check(session) == []
     assert len(alerts) == 1  # не спамим каждые 15 секунд
+    # бот перезапустился (Render проснулся) — память пустая, но повтор не шлём
+    restarted = Waker(s, now=clock, alert=alert)
+    assert await restarted.check(session) == []
+    assert len(alerts) == 1
+    clock.advance(hours=13)
+    again = Waker(s, now=clock, alert=alert)
+    await again.check(session)
+    assert len(alerts) == 2  # через 12 часов — напомнить можно
