@@ -234,6 +234,8 @@ def build(settings: Settings) -> MCPServer:
         if not urls and not files:
             raise ValueError("Нужен хотя бы один файл или ссылка")
         review = {"kind": kind, "urls": urls or [], "files": files or [], "canva": canva, "message": message}
+        # повторная попытка удалась — прежняя неудача больше не актуальна (иначе сторож напоминал бы о ней)
+        (orders.dir(order_id) / "review" / "failed.json").unlink(missing_ok=True)
         orders.write(orders.writable(order_id, "review/review.json"), json.dumps(review, ensure_ascii=False).encode())
         return {"ok": True, "note": "Бот пришлёт результат владельцу на проверку в течение минуты"}
 
