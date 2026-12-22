@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Zap } from "lucide-react";
-import { Fragment, useEffect, useState } from "react";
+import { CalendarDays, Check, Leaf, Plus, Zap } from "lucide-react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 
 import { api, ApiError } from "../lib/api";
@@ -8,7 +8,6 @@ import { useCatalog, useLang, useMe, useT } from "../lib/app";
 import { money } from "../lib/i18n";
 import {
   breakdown,
-  DEADLINES,
   deadlineKey,
   earliestNormal,
   estimate,
@@ -33,8 +32,9 @@ import type {
   SlideTier,
 } from "../lib/types";
 import { CouponTear } from "../ui/CouponTear";
-import { DesignPicker, FormBlock } from "../ui/FormKit";
+import { DesignPicker } from "../ui/FormKit";
 import { PaidOverlay } from "../ui/PaidOverlay";
+import { SlidePreview } from "../ui/SlidePreview";
 import { BackButton, MainButton } from "../ui/TelegramButtons";
 import {
   Cell,
@@ -43,7 +43,6 @@ import {
   PriceTag,
   Section,
   Segmented,
-  Sheet,
   Skeleton,
   TextArea,
   TextInput,
@@ -51,12 +50,37 @@ import {
 } from "../ui";
 
 const DRAFT_KEY = "sl_draft";
+const SIGN_KEY = "sl_sign"; // имя, группа и преподаватель — чтобы во второй раз не вводить
+
+/** Один вопрос — один экран. */
+const STEPS = ["topic", "look", "size", "when", "sign", "check"] as const;
+type Step = (typeof STEPS)[number];
+/** Обложка уже понравилась: тема и стиль известны, спрашиваем только остальное. */
+const COMPLETE_STEPS: Step[] = ["size", "when", "check"];
+const AUTO_NEXT_MS = 420; // чтобы человек успел увидеть, что выбор отметился
+
+/** Дата сдачи «через N дней» — к 18:00. */
+function dueIn(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  d.setHours(18, 0, 0, 0);
+  return d.toISOString();
+}
+
+function savedSign(): Partial<Draft> {
+  try {
+    const x = JSON.parse(localStorage.getItem(SIGN_KEY) ?? "{}") as Record<string, unknown>;
+    const text = (v: unknown) => (typeof v === "string" ? v : "");
+    return { title_author: text(x.author), title_group: text(x.group), title_teacher: text(x.teacher) };
+  } catch {
+    return {};
+  }
+}
 
 type Draft = Omit<OrderDraft, "slides" | "deadline"> & {
   slides: OrderDraft["slides"] | null;
   deadline: OrderDraft["deadline"] | null;
   key: string; // ключ идемпотентности: повторная отправка не создаст второй заказ
-  title_plate?: boolean; // показать поля плашки на титульном
 };
 
 function newKey(): string {
@@ -77,10 +101,10 @@ function emptyDraft(lang: Lang): Draft {
     extra_text: true,
     extra_notes: false,
     need_humor: false,
-    title_plate: true,
     title_author: "",
     title_group: "",
     title_teacher: "",
+    ...savedSign(),
     contact: "",
     comment: "",
     sources: "",
@@ -93,7 +117,10 @@ function loadDraft(lang: Lang): Draft {
   try {
     const raw = localStorage.getItem(DRAFT_KEY);
     if (raw)
-      return { ...emptyDraft(lang), ...(JSON.parse(raw) as Partial<Draft>) };
+{
+      const { title_plate: _old, ...saved } = JSON.parse(raw) as Partial<Draft> & { title_plate?: boolean };
+      return { ...emptyDraft(lang), ...saved };
+    }
   } catch {
     /* повреждённый черновик — начинаем заново */
   }
@@ -116,8 +143,18 @@ export function NewOrder() {
     queryFn: () => api.order(completeId!),
     enabled: completeId !== null,
   });
-  const [step, setStep] = useState(completeId ? 2 : 1);
-  const [stylePicker, setStylePicker] = useState(false);
+  const steps: readonly Step[] = completeId ? COMPLETE_STEPS : STEPS;
+  const [step, setStepRaw] = useState<Step>(steps[0]!);
+  const [editing, setEditing] = useState(false); // пришли поправить строку из проверки — «Готово» вернёт обратно
+  const [more, setMore] = useState(false);
+  const auto = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(auto.current), []);
+  const setStep = (s: Step) => {
+    window.clearTimeout(auto.current);
+    setShowNeed(false);
+    setStepRaw(s);
+    window.scrollTo({ top: 0 });
+  };
   const [draft, setDraft] = useState<Draft>(() => {
     const d = loadDraft(lang);
     const style = params.get("style");
@@ -140,7 +177,6 @@ export function NewOrder() {
       design: "ours",
       style_key: o.style_key ?? null,
       title_author: o.title_author ?? d.title_author,
-      title_plate: !!o.title_author || d.title_plate,
     }));
   }, [quickOrder.data, prefilled]);
 
@@ -160,26 +196,24 @@ export function NewOrder() {
   const style = c?.styles.find((s) => s.key === draft.style_key);
 
   // Чего не хватает на шаге — как в прежней витрине: кнопка подсказывает, поля подсвечиваются
-  const missing1 = [
-    ...(draft.topic.trim().length < 3 ? (["topic"] as const) : []),
-    ...(draft.design === "own" && (draft.template_url ?? "").trim().length <= 3
-      ? (["template"] as const)
-      : []),
-  ];
   const dueOk =
     !!draft.due_at &&
     new Date(draft.due_at).getTime() >= earliestNormal().getTime() - 60_000;
-  const missing2 = [
-    ...(!draft.slides ? (["slides"] as const) : []),
-    ...(!draft.deadline ? (["deadline"] as const) : []),
-    ...(draft.deadline === "normal" && !dueOk ? (["due"] as const) : []),
-  ];
-  const missing =
-    step === 1 ? missing1 : step === 2 ? missing2 : [...missing1, ...missing2];
+  type Miss = "topic" | "template" | "slides" | "deadline" | "due";
+  const missOn = (s: Step): Miss[] => {
+    if (s === "topic") return draft.topic.trim().length < 3 ? ["topic"] : [];
+    if (s === "look") return draft.design === "own" && (draft.template_url ?? "").trim().length <= 3 ? ["template"] : [];
+    if (s === "size") return draft.slides ? [] : ["slides"];
+    if (s === "when") return !draft.deadline ? ["deadline"] : draft.deadline === "normal" && !dueOk ? ["due"] : [];
+    if (s === "check") return STEPS.filter((x) => x !== "check").flatMap(missOn);
+    return [];
+  };
+  const missing = missOn(step);
+  /** Первый экран, где чего-то не хватает. */
+  const incomplete = () => STEPS.find((s) => s !== "check" && missOn(s).length > 0);
   const [showNeed, setShowNeed] = useState(false);
-  const need = (k: (typeof missing)[number]) =>
-    showNeed && missing.includes(k as never);
-  const step2Ok = missing2.length === 0;
+  const need = (k: Miss) => showNeed && missing.includes(k);
+  const step2Ok = !missOn("size").length && !missOn("when").length;
 
   const quote = useQuery({
     queryKey: [
@@ -268,9 +302,8 @@ export function NewOrder() {
 
   const submit = useMutation({
     mutationFn: (full: boolean) => {
-      const { key, title_plate, ...fields } = draft;
-      const plate = (v?: string | null) =>
-        title_plate ? v?.trim() || null : null;
+      const { key, ...fields } = draft;
+      const plate = (v?: string | null) => v?.trim() || null;
       const body: OrderDraft = {
         ...fields,
         slides: draft.slides!,
@@ -297,6 +330,12 @@ export function NewOrder() {
     },
     onSuccess: (order) => {
       if (!completeId) localStorage.removeItem(DRAFT_KEY);
+      try {
+        const { title_author: author, title_group: group, title_teacher: teacher } = draft;
+        localStorage.setItem(SIGN_KEY, JSON.stringify({ author, group, teacher }));
+      } catch {
+        /* не запомнили — введут снова */
+      }
       qc.invalidateQueries({ queryKey: ["order", order.id] });
       qc.invalidateQueries({ queryKey: ["orders"] });
       const pkg = me.data?.package;
@@ -335,7 +374,7 @@ export function NewOrder() {
       haptic.error();
       // 422 — неполная заявка: возвращаем к шагу, где не хватает данных, а не показываем техническую ошибку
       if (e instanceof ApiError && e.status === 422) {
-        setStep(missing1.length ? 1 : missing2.length ? 2 : 3);
+        setStep(incomplete() ?? "check");
         setShowNeed(true);
         void alert(t("error"));
         return;
@@ -349,22 +388,45 @@ export function NewOrder() {
     },
   });
 
-  const back = () => (step > 1 ? setStep(step - 1) : nav(-1));
+  const idx = steps.indexOf(step);
+  const back = () => {
+    if (editing) {
+      setEditing(false);
+      setStep("check");
+    } else if (idx > 0) setStep(steps[idx - 1]!);
+    else nav(-1);
+  };
+  const forward = () => {
+    if (editing) {
+      setEditing(false);
+      setStep("check");
+    } else setStep(steps[idx + 1] ?? "check");
+  };
   const next = () => {
     if (missing.length) {
       haptic.error();
+      const where = step === "check" ? incomplete() : undefined;
+      if (where) {
+        setEditing(true);
+        setStep(where);
+      }
       setShowNeed(true);
-      if (step === 3) setStep(missing1.length ? 1 : 2);
-      document
-        .getElementById(`need-${missing[0]}`)
-        ?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    setShowNeed(false);
-    if (step < 3) {
-      setStep(step + 1);
-      window.scrollTo({ top: 0 });
-    } else go(false);
+    if (step === "check") go(false);
+    else forward();
+  };
+  /** Выбор одним касанием: отметили — и сами листаем дальше. */
+  const choose = (patch: Partial<Draft>) => {
+    haptic.select();
+    setDraft((d) => ({ ...d, ...patch }));
+    window.clearTimeout(auto.current);
+    auto.current = window.setTimeout(forward, AUTO_NEXT_MS);
+  };
+  const edit = (s: Step) => {
+    haptic.select();
+    setEditing(true);
+    setStep(s);
   };
   // full=true — «Оплатить сразу всю»; основная кнопка всегда бесплатная титулка
   const go = (full: boolean) => {
@@ -372,19 +434,25 @@ export function NewOrder() {
     if (full) haptic.tap();
     submit.mutate(full);
   };
+  const sign = [draft.title_author, draft.title_group, draft.title_teacher];
+  const signed = sign.some((x) => x?.trim());
   const buttonText = missing.length
     ? t("left", {
         items: missing
           .map((k) => t(`miss_${k}` as Parameters<typeof t>[0]))
           .join(", "),
       })
-    : step < 3
-      ? t("next")
+    : step !== "check"
+      ? editing
+        ? t("done_edit")
+        : step === "sign" && !signed
+          ? t("skip")
+          : t("next")
       : completeId
         ? t("complete_go") // дооформляем: обложка уже есть — дальше оплата
         : shown?.paid_from === "package"
-        ? t("send") // из пакета презентация списывается сразу — «бесплатно» тут было бы неправдой
-        : t("send_free_cover");
+          ? t("send") // из пакета презентация списывается сразу — «бесплатно» тут было бы неправдой
+          : t("send_free_cover");
 
   return (
     <div className="page no-tabbar">
@@ -412,222 +480,191 @@ export function NewOrder() {
         />
       )}
       <BackButton onClick={back} />
-      <div style={{ margin: "8px 0 20px" }}>
-        <div className="footnote secondary">
+      <header className="fs-top">
+        <div className="fs-bars" role="progressbar" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={Math.max(1, idx + 1)}>
+          {steps.map((s, i) => (
+            <i key={s} className={editing || i <= idx ? "on" : ""} />
+          ))}
+        </div>
+        <span className="footnote secondary tabular">
           {completeId ? `${t("complete_kicker")} · ` : ""}
-          {t("step", { n: step })}
-        </div>
-        <h1 className="title1">
-          {t(step === 1 ? "step1_t" : step === 2 ? "step2_t" : "step3_t")}
-        </h1>
-        <div className="progress mt-8">
-          <i style={{ width: `${(step / 3) * 100}%` }} />
-        </div>
-      </div>
+          {!editing && idx >= 0 && t("step", { n: idx + 1, of: steps.length })}
+        </span>
+      </header>
 
-      {step === 1 && (
-        <>
-          <FormBlock n={1} title={t("fb_topic_t")} hint={t("fb_topic_h")} id="need-topic" need={need("topic")}>
-            <Group>
-              <TextArea
-                value={draft.topic}
-                onChange={(v) => set("topic", v)}
-                placeholder={t("f_topic_ph")}
-                maxLength={300}
-                rows={3}
-              />
-            </Group>
-          </FormBlock>
-          {/* Главная особенность SlideLab — дизайн под тему: три понятные карточки вместо строки в списке */}
-          <FormBlock n={2} title={t("fb_design_t")} hint={t("fb_design_h")} id="need-template" need={need("template")}>
-            <DesignPicker
-              value={{ design: draft.design, style_key: draft.style_key ?? null, template_url: draft.template_url ?? null }}
-              onChange={(v) =>
-                setDraft((d) => ({ ...d, design: v.design, style_key: v.style_key, template_url: v.template_url }))
-              }
-              need={need("template")}
-            />
-          </FormBlock>
-          <FormBlock n={3} title={t("fb_lang_t")} hint={t("fb_lang_h")}>
-            <Segmented
-              value={draft.pres_lang}
-              onChange={(v) => set("pres_lang", v)}
-              options={[
-                { value: "ru", label: "Русский" },
-                { value: "uz", label: "O‘zbek" },
-                { value: "en", label: "English" },
-              ]}
-            />
-          </FormBlock>
-          {/* Подпись на титульном: студенту нужна почти всегда, выключается одним касанием */}
-          <FormBlock n={4} title={t("fb_plate_t")} hint={t("fb_plate_h")} optional>
-            <Group>
-              <ToggleCell
-                title={t("x_plate")}
-                subtitle={t("x_plate_x")}
-                on={!!draft.title_plate}
-                onChange={(v) => set("title_plate", v)}
-              />
-              {draft.title_plate && (
-                <>
-                  <TextInput
-                    value={draft.title_author ?? ""}
-                    onChange={(v) => set("title_author", v)}
-                    label={t("f_author")}
-                    placeholder={t("f_author_ph")}
-                    maxLength={120}
-                  />
-                  <TextInput
-                    value={draft.title_group ?? ""}
-                    onChange={(v) => set("title_group", v)}
-                    label={t("f_group")}
-                    placeholder={t("f_group_ph")}
-                    maxLength={60}
-                  />
-                  <TextInput
-                    value={draft.title_teacher ?? ""}
-                    onChange={(v) => set("title_teacher", v)}
-                    label={t("f_teacher")}
-                    placeholder={t("f_teacher_ph")}
-                    maxLength={120}
-                  />
-                </>
-              )}
-            </Group>
-          </FormBlock>
-        </>
-      )}
+      <SlidePreview
+        topic={draft.topic}
+        design={draft.design}
+        styleKey={draft.style_key}
+        slides={draft.slides}
+        urgent={draft.deadline === "urgent"}
+        sign={sign}
+        note={step === "topic" || step === "look"}
+      />
 
-      {step === 2 && c && (
-        <>
-          <FormBlock n={1} title={t("fb_slides_t")} hint={t("fb_slides_h")} id="need-slides" need={need("slides")}>
-            <Group>
-              {TIERS.map((tier) => (
-                <Cell
+      {/* key — каждый вопрос мягко въезжает заново */}
+      <div className="fs" key={step}>
+        <h1 className="fs-q">{t(`q_${step}`)}</h1>
+        <p className="fs-h">{t(`q_${step}_h`)}</p>
+
+        {step === "topic" && (
+          <>
+            <div className={need("topic") ? "fs-need" : ""}>
+              <Group>
+                <TextArea value={draft.topic} onChange={(v) => set("topic", v)} placeholder={t("f_topic_ph")} maxLength={300} rows={2} />
+              </Group>
+            </div>
+            {!draft.topic.trim() && (
+              <div className="fs-ideas">
+                <span>{t("q_ideas")}</span>
+                {(["idea1", "idea2", "idea3"] as const).map((k) => (
+                  <button key={k} type="button" className="chip" onClick={() => { haptic.select(); set("topic", t(k)); }}>
+                    {t(k)}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="fs-lang">
+              <span>{t("fb_lang_t")}</span>
+              <Segmented
+                value={draft.pres_lang}
+                onChange={(v) => set("pres_lang", v)}
+                options={[
+                  { value: "ru", label: "Русский" },
+                  { value: "uz", label: "O‘zbek" },
+                  { value: "en", label: "English" },
+                ]}
+              />
+            </div>
+          </>
+        )}
+
+        {step === "look" && (
+          <DesignPicker
+            value={{ design: draft.design, style_key: draft.style_key ?? null, template_url: draft.template_url ?? null }}
+            onChange={(v) => setDraft((d) => ({ ...d, design: v.design, style_key: v.style_key, template_url: v.template_url }))}
+            need={need("template")}
+          />
+        )}
+
+        {step === "size" && (
+          <div className={`tiles${need("slides") ? " fs-need" : ""}`} role="radiogroup">
+            {c ? (
+              TIERS.map((tier, i) => (
+                <Tile
                   key={tier}
+                  on={draft.slides === tier}
+                  icon={<SheetsIcon n={i + 1} />}
                   title={t(slidesKey(tier))}
-                  value={
+                  text={t(`sz_${tier}`)}
+                  side={
                     <PriceTag
                       now={money(tierPrice(c.prices, tier, first))}
-                      old={
-                        tierOld(c.prices, tier, first)
-                          ? money(tierOld(c.prices, tier, first)!)
-                          : null
-                      }
+                      old={tierOld(c.prices, tier, first) ? money(tierOld(c.prices, tier, first)!) : null}
                       sum={t("sum")}
                     />
                   }
-                  checked={draft.slides === tier}
                   onClick={() =>
-                    setDraft((d) => ({
-                      ...d,
+                    choose({
                       slides: tier,
-                      deadline:
-                        tier === "s30" && d.deadline === "urgent"
-                          ? null
-                          : d.deadline,
-                    }))
+                      ...(tier === "s30" && draft.deadline === "urgent" ? { deadline: null } : {}), // 21–30 слайдов срочно не делаем
+                    })
                   }
                 />
-              ))}
-            </Group>
-          </FormBlock>
-          <FormBlock n={2} title={t("fb_deadline_t")} hint={t("fb_deadline_h")} id="need-deadline" need={need("deadline")}>
-            <Group>
-              {DEADLINES.map((d) => (
-                <Fragment key={d}>
-                  <Cell
-                    title={t(deadlineKey(d))}
-                    subtitle={t(
-                      `${deadlineKey(d)}_x` as Parameters<typeof t>[0],
-                    )}
-                    value={
-                      d === "urgent" ? (
-                        <CostTag on={draft.deadline === d}>
-                          +{money(urgentExtra)} {t("sum")}
-                        </CostTag>
-                      ) : undefined
-                    }
-                    checked={draft.deadline === d}
-                    disabled={d === "urgent" && draft.slides === "s30"}
-                    onClick={() => set("deadline", d)}
-                  />
-                  {d === "normal" && draft.deadline === "normal" && (
-                    <div
-                      className={`field-cell due-cell${need("due") ? " need" : ""}`}
-                    >
-                      <div className="field-label">{t("f_due")}</div>
-                      <input
-                        className="field"
-                        type="datetime-local"
-                        min={toLocalInput(earliestNormal())}
-                        step={1800}
-                        value={
-                          draft.due_at
-                            ? toLocalInput(new Date(draft.due_at))
-                            : ""
-                        }
-                        onChange={(e) =>
-                          set(
-                            "due_at",
-                            e.target.value
-                              ? new Date(e.target.value).toISOString()
-                              : null,
-                          )
-                        }
-                      />
-                    </div>
-                  )}
-                </Fragment>
-              ))}
-            </Group>
-          </FormBlock>
-          {draft.deadline === "normal" && draft.due_at && !dueOk && (
-            <p className="due-warn">
-              {t("due_too_soon", { h: NORMAL_MIN_HOURS })}
-            </p>
-          )}
-          {/* Платное — отдельным блоком, с суммой */}
-          <FormBlock n={3} title={t("fb_paid_t")} hint={t("fb_paid_h")} optional>
-            <Group>
-              <ToggleCell
-                title={t("x_notes")}
-                subtitle={t("x_notes_x")}
-                tag={
-                  notesFree && me.data?.package ? (
-                    <CostTag free>{t("in_price")}</CostTag>
-                  ) : (
-                    <CostTag on={draft.extra_notes}>
-                      +{money(c.prices.extra_notes)} {t("sum")}
-                    </CostTag>
-                  )
-                }
-                on={draft.extra_notes}
-                onChange={(v) => set("extra_notes", v)}
-              />
-            </Group>
-          </FormBlock>
-          {shown && (
-            <PriceCard
-              q={shown}
-              old={full}
-              lines={lines}
-              slides={draft.slides}
-            />
-          )}
-        </>
-      )}
+              ))
+            ) : (
+              <Skeleton height={240} />
+            )}
+          </div>
+        )}
 
-      {step === 3 && (
+        {step === "when" && (
+          <div className={`tiles${need("deadline") ? " fs-need" : ""}`} role="radiogroup">
+            <Tile
+              on={draft.deadline === "normal"}
+              icon={<CalendarDays size={22} />}
+              title={t("dl_normal")}
+              text={draft.deadline === "normal" && dueOk ? formatDue(draft.due_at!, lang) : t("wn_normal")}
+              onClick={() => {
+                haptic.select();
+                window.clearTimeout(auto.current);
+                set("deadline", "normal");
+              }}
+            />
+            {draft.deadline === "normal" && (
+              <div className={`due-pick${need("due") ? " fs-need" : ""}`}>
+                <div className="due-chips">
+                  {([3, 7, 14] as const).map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      className={`chip${draft.due_at === dueIn(n) ? " on" : ""}`}
+                      onClick={() => choose({ due_at: dueIn(n) })}
+                    >
+                      {t(`due_${n}`)}
+                    </button>
+                  ))}
+                </div>
+                <label className="field-cell due-cell">
+                  <span className="field-label">{t("due_other")}</span>
+                  <input
+                    className="field"
+                    type="datetime-local"
+                    min={toLocalInput(earliestNormal())}
+                    step={1800}
+                    value={draft.due_at ? toLocalInput(new Date(draft.due_at)) : ""}
+                    onChange={(e) => set("due_at", e.target.value ? new Date(e.target.value).toISOString() : null)}
+                  />
+                </label>
+                {draft.due_at && !dueOk && <p className="due-warn">{t("due_too_soon", { h: NORMAL_MIN_HOURS })}</p>}
+              </div>
+            )}
+            <Tile
+              on={draft.deadline === "relaxed"}
+              icon={<Leaf size={22} />}
+              title={t("dl_relaxed")}
+              text={t("wn_relaxed")}
+              onClick={() => choose({ deadline: "relaxed" })}
+            />
+            <Tile
+              on={draft.deadline === "urgent"}
+              disabled={draft.slides === "s30"}
+              icon={<Zap size={22} />}
+              title={t("dl_urgent")}
+              text={draft.slides === "s30" ? t("dl_urgent_x") : t("wn_urgent")}
+              side={
+                c && (
+                  <CostTag on={draft.deadline === "urgent"}>
+                    +{money(urgentExtra)} {t("sum")}
+                  </CostTag>
+                )
+              }
+              onClick={() => choose({ deadline: "urgent" })}
+            />
+          </div>
+        )}
+
+        {step === "sign" && (
+          <Group>
+            <TextInput value={draft.title_author ?? ""} onChange={(v) => set("title_author", v)} label={t("f_author")} placeholder={t("f_author_ph")} maxLength={120} />
+            <TextInput value={draft.title_group ?? ""} onChange={(v) => set("title_group", v)} label={t("f_group")} placeholder={t("f_group_ph")} maxLength={60} />
+            <TextInput value={draft.title_teacher ?? ""} onChange={(v) => set("title_teacher", v)} label={t("f_teacher")} placeholder={t("f_teacher_ph")} maxLength={120} />
+          </Group>
+        )}
+      </div>
+
+      {step === "check" && (
         <>
           <Section>
             <Group>
-              <Cell title={draft.topic} onClick={() => setStep(1)} chevron />
+              <Cell title={draft.topic} onClick={() => edit("topic")} chevron />
               <Cell
-                title={t("d_slides")}
-                value={draft.slides && t(slidesKey(draft.slides))}
-                onClick={() => setStep(2)}
+                title={t("d_design")}
+                value={draft.design === "own" ? t("ds_own") : (style?.name ?? t("ds_ours"))}
+                onClick={() => edit("look")}
+                chevron
               />
+              <Cell title={t("d_slides")} value={draft.slides && t(slidesKey(draft.slides))} onClick={() => edit("size")} chevron />
               <Cell
                 title={t("d_deadline")}
                 value={
@@ -635,82 +672,56 @@ export function NewOrder() {
                     ? formatDue(draft.due_at, lang)
                     : draft.deadline && t(deadlineKey(draft.deadline))
                 }
-                onClick={() => setStep(2)}
+                onClick={() => edit("when")}
+                chevron
               />
+              <Cell title={t("d_lang")} value={{ ru: "Русский", uz: "O‘zbek", en: "English" }[draft.pres_lang]} onClick={() => edit("topic")} chevron />
               <Cell
-                title={t("d_lang")}
-                value={
-                  { ru: "Русский", uz: "O‘zbek", en: "English" }[
-                    draft.pres_lang
-                  ]
-                }
-                onClick={() => setStep(1)}
+                title={t("x_plate")}
+                subtitle={signed ? sign.filter((x) => x?.trim()).join(" · ") : t("optional")}
+                onClick={() => edit("sign")}
+                chevron
               />
-              <Cell
-                title={t("d_design")}
-                value={
-                  draft.design === "own"
-                    ? t("ds_own")
-                    : (style?.name ?? t("ds_ours"))
-                }
-                onClick={() => setStep(1)}
-              />
-              {draft.title_plate &&
-                (draft.title_author ||
-                  draft.title_group ||
-                  draft.title_teacher) && (
-                  <Cell
-                    title={t("x_plate")}
-                    subtitle={[
-                      draft.title_author,
-                      draft.title_group,
-                      draft.title_teacher,
-                    ]
-                      .filter((x) => x?.trim())
-                      .join(" · ")}
-                    onClick={() => setStep(1)}
-                  />
-                )}
             </Group>
           </Section>
 
-          <Section title={`${t("more_t")} · ${t("optional")}`}>
-            <Group>
-              <TextArea
-                value={draft.comment ?? ""}
-                onChange={(v) => set("comment", v)}
-                label={t("f_comment")}
-                placeholder={t("f_comment_ph")}
-                maxLength={400}
-                rows={2}
-              />
-              <TextArea
-                value={draft.sources ?? ""}
-                onChange={(v) => set("sources", v)}
-                label={t("f_sources")}
-                placeholder={t("f_sources_ph")}
-                maxLength={1500}
-                rows={2}
-              />
-              <TextInput
-                value={draft.contact ?? ""}
-                onChange={(v) => set("contact", v)}
-                label={t("f_contact")}
-                placeholder={t("f_contact_ph")}
-                maxLength={60}
-                inputMode="tel"
-              />
-            </Group>
-            <div className="mt-8">
+          {/* платное — с суммой на виду */}
+          {c && (
+            <Section>
               <Group>
                 <ToggleCell
-                  title={t("f_files")}
-                  on={draft.has_source_files}
-                  onChange={(v) => set("has_source_files", v)}
+                  title={t("x_notes")}
+                  subtitle={t("x_notes_x")}
+                  tag={
+                    notesFree && me.data?.package ? (
+                      <CostTag free>{t("in_price")}</CostTag>
+                    ) : (
+                      <CostTag on={draft.extra_notes}>
+                        +{money(c.prices.extra_notes)} {t("sum")}
+                      </CostTag>
+                    )
+                  }
+                  on={draft.extra_notes}
+                  onChange={(v) => set("extra_notes", v)}
                 />
               </Group>
-            </div>
-          </Section>
+            </Section>
+          )}
+
+          {!more && !draft.comment && !draft.sources && !draft.contact && !draft.has_source_files ? (
+            <button type="button" className="fs-more" onClick={() => { haptic.tap(); setMore(true); }}>
+              <Plus size={18} /> {t("more_open")}
+            </button>
+          ) : (
+            <Section title={`${t("more_t")} · ${t("optional")}`}>
+              <Group>
+                <TextArea value={draft.comment ?? ""} onChange={(v) => set("comment", v)} label={t("f_comment")} placeholder={t("f_comment_ph")} maxLength={400} rows={2} />
+                <TextArea value={draft.sources ?? ""} onChange={(v) => set("sources", v)} label={t("f_sources")} placeholder={t("f_sources_ph")} maxLength={1500} rows={2} />
+                <TextInput value={draft.contact ?? ""} onChange={(v) => set("contact", v)} label={t("f_contact")} placeholder={t("f_contact_ph")} maxLength={60} inputMode="tel" />
+                <ToggleCell title={t("f_files")} on={draft.has_source_files} onChange={(v) => set("has_source_files", v)} />
+              </Group>
+            </Section>
+          )}
 
           {me.data?.is_staff && !completeId && (
             <div className="mt-8">
@@ -752,49 +763,48 @@ export function NewOrder() {
           onClick={next}
         />
       )}
-
-      <Sheet
-        open={stylePicker}
-        onClose={() => setStylePicker(false)}
-        title={t("f_style")}
-      >
-        <Group>
-          <Cell
-            title={t("f_style_none")}
-            checked={!draft.style_key}
-            onClick={() => {
-              set("style_key", null);
-              setStylePicker(false);
-            }}
-          />
-          {c?.styles.map((s) => (
-            <Cell
-              key={s.key}
-              icon={
-                <img
-                  src={s.images[0]}
-                  alt=""
-                  style={{
-                    width: 30,
-                    height: 30,
-                    objectFit: "cover",
-                    borderRadius: 7,
-                  }}
-                />
-              }
-              iconBg="transparent"
-              title={s.name}
-              subtitle={s.hint}
-              checked={draft.style_key === s.key}
-              onClick={() => {
-                set("style_key", s.key);
-                setStylePicker(false);
-              }}
-            />
-          ))}
-        </Group>
-      </Sheet>
     </div>
+  );
+}
+
+/** Крупная карточка-ответ: значок, название, пояснение, справа — цена. */
+function Tile({
+  on,
+  icon,
+  title,
+  text,
+  side,
+  disabled,
+  onClick,
+}: {
+  on: boolean;
+  icon: ReactNode;
+  title: string;
+  text: string;
+  side?: ReactNode;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button type="button" role="radio" aria-checked={on} className={`tile${on ? " on" : ""}`} disabled={disabled} onClick={onClick}>
+      <span className="tile-ic">{on ? <Check size={22} strokeWidth={3} /> : icon}</span>
+      <span className="tile-t">
+        <b>{title}</b>
+        <span>{text}</span>
+      </span>
+      {side && <span className="tile-s">{side}</span>}
+    </button>
+  );
+}
+
+/** Стопка слайдов: 1, 2 или 3 листа — объём виден без чтения. */
+function SheetsIcon({ n }: { n: number }) {
+  return (
+    <span className="sheets" aria-hidden>
+      {Array.from({ length: n }, (_, i) => (
+        <i key={i} style={{ transform: `translate(${(i - (n - 1) / 2) * 4}px, ${(i - (n - 1) / 2) * -4}px)` }} />
+      ))}
+    </span>
   );
 }
 

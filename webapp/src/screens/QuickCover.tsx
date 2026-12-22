@@ -8,6 +8,7 @@ import { alert, haptic } from "../lib/tg";
 import type { Lang } from "../lib/types";
 import { Group, Segmented, TextArea, TextInput } from "../ui";
 import { DesignPicker, type DesignValue, FormBlock } from "../ui/FormKit";
+import { SlidePreview } from "../ui/SlidePreview";
 import { BackButton, MainButton } from "../ui/TelegramButtons";
 
 /**
@@ -66,6 +67,8 @@ export function QuickCover() {
         <h1 className="title1">{t("qc_title")}</h1>
         <p className="secondary">{t("qc_sub")}</p>
       </div>
+
+      <SlidePreview topic={topic} design={design.design} styleKey={design.style_key} sign={[name]} />
 
       <FormBlock n={1} title={t("fb_topic_t")} hint={t("fb_topic_h")} need={tried && !topicOk} id="need-topic">
         <Group>

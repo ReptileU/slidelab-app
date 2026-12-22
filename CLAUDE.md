@@ -28,9 +28,9 @@ Telegram-бот + мини-приложение (React) для заказа пр
 ### Мини-приложение (`webapp/src/`)
 | Что меняем | Файл |
 |---|---|
-| Экраны | `screens/` (Home, NewOrder — анкета, QuickCover — бесплатная обложка, OrderDetail, Orders, Packages, Profile, Invite, Styles, Done, Demo) |
+| Экраны | `screens/` (Home, NewOrder — анкета «один вопрос — один экран», QuickCover — бесплатная обложка, OrderDetail, Orders, Packages, Profile, Invite, Styles, Done, Demo) |
 | Общие кусочки интерфейса | `ui/index.tsx` (кнопки, поля, группы) |
-| Анкета: блоки и выбор дизайна | `ui/FormKit.tsx` |
+| Анкета: блоки и выбор дизайна; живая обложка сверху | `ui/FormKit.tsx`; `ui/SlidePreview.tsx` |
 | Кейсы и рулетка | `ui/PointsCase.tsx`, выпадение — `ui/LuckyPack.tsx` |
 | Карты: пакет / скидка / купон | `ui/PackCard.tsx`, `ui/Discount.tsx`, `ui/Coupon.tsx` |
 | Запросы к API, типы | `lib/api.ts`, `lib/types.ts` |
@@ -40,6 +40,9 @@ Telegram-бот + мини-приложение (React) для заказа пр
 
 ### Тесты (`tests/`)
 По файлу на тему: test_orders, test_payments, test_points, test_referrals, test_quick_cover, test_api, test_bot_flow, test_staff_users…
+
+> Конструктор презентаций («Собрать самому») убран из мини-приложения 22.12.2026; на сервере остались `/decks`, `/research`
+> и таблицы `decks`, `deck_assets`, `credits_ledger`. Экраны — в истории git.
 
 ## Команды
 ```bash
