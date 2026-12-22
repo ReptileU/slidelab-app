@@ -1,0 +1,697 @@
+{
+ "neon": {
+  "name": "Неон-журнал",
+  "fonts": {
+   "title_font": "Oswald",
+   "title_weight": 700,
+   "num_font": "Oswald",
+   "num_weight": 700,
+   "body_font": "Montserrat"
+  },
+  "look": {
+   "photo": "mono",
+   "shape": "rect",
+   "decor": "none",
+   "kicker": "tag",
+   "head": "left",
+   "card": "accent",
+   "caps": true,
+   "stat": "inside",
+   "note": "top"
+  },
+  "palettes": [
+   {
+    "bg": "#0B0B0C",
+    "ink": "#F4F4F2",
+    "muted": "#9A9A98",
+    "accent": "#D4FF3A",
+    "accent2": "#D4FF3A",
+    "paper": "#1C1C1E",
+    "dark": "#000000",
+    "on_dark": "#F4F4F2"
+   },
+   {
+    "bg": "#0B0B0C",
+    "ink": "#F4F4F2",
+    "muted": "#9A9A98",
+    "accent": "#FFE600",
+    "accent2": "#FFE600",
+    "paper": "#1C1C1E",
+    "dark": "#000000",
+    "on_dark": "#F4F4F2"
+   },
+   {
+    "bg": "#0A0D0C",
+    "ink": "#F2F6F4",
+    "muted": "#93A09B",
+    "accent": "#35F2B2",
+    "accent2": "#35F2B2",
+    "paper": "#17201D",
+    "dark": "#000000",
+    "on_dark": "#F2F6F4"
+   },
+   {
+    "bg": "#0D0A09",
+    "ink": "#F7F2EF",
+    "muted": "#A3968F",
+    "accent": "#FF6B1A",
+    "accent2": "#FF6B1A",
+    "paper": "#211A17",
+    "dark": "#000000",
+    "on_dark": "#F7F2EF"
+   }
+  ],
+  "essence": "Обложка глянцевого журнала: чёрный фон, чёрно-белые фото и ОДИН кислотный цвет. Гигантский узкий заголовок заглавными, часть слова — кислотой.",
+  "cover": "Ч/б портрет или предмет справа, заголовок в 2 строки во всю левую половину, сверху тонкая строка «выпуск · месяц · год».",
+  "vary": "какой кислотный цвет, что на ч/б фото, какое слово выделено, где плашка, светлый слайд-разворот один раз в середине",
+  "never": "розово-голубой неон, цветные фото, градиенты, свечение букв"
+ },
+ "vintage": {
+  "name": "Винтажный скрапбук",
+  "fonts": {
+   "title_font": "Caveat",
+   "title_weight": 700,
+   "num_font": "Caveat",
+   "num_weight": 700,
+   "body_font": "Lora"
+  },
+  "look": {
+   "photo": "sepia",
+   "shape": "torn",
+   "decor": "paper",
+   "kicker": "line",
+   "head": "left",
+   "card": "outline",
+   "caps": false,
+   "stat": "hatch",
+   "note": "plain"
+  },
+  "palettes": [
+   {
+    "bg": "#E9DCC0",
+    "ink": "#3B2A1C",
+    "muted": "#6D5942",
+    "accent": "#8A2F1E",
+    "accent2": "#5D6B3A",
+    "paper": "#F5ECD8",
+    "dark": "#33261B",
+    "on_dark": "#F5ECD8"
+   },
+   {
+    "bg": "#E3D8C8",
+    "ink": "#2F2A28",
+    "muted": "#635A53",
+    "accent": "#6B2D3C",
+    "accent2": "#3F5E63",
+    "paper": "#F2EADC",
+    "dark": "#2A2423",
+    "on_dark": "#F2EADC"
+   },
+   {
+    "bg": "#EADFC4",
+    "ink": "#2E2F22",
+    "muted": "#65614A",
+    "accent": "#A65A1B",
+    "accent2": "#3D5A47",
+    "paper": "#F6EFDB",
+    "dark": "#2B2C20",
+    "on_dark": "#F6EFDB"
+   }
+  ],
+  "essence": "Альбом исследователя: крафт-бумага, рваные края, фото в сепии, подписи от руки.",
+  "cover": "Рваный лист с заголовком от руки, рядом гравюра или архивное фото по теме.",
+  "vary": "оттенок бумаги и чернил, архивные предметы именно этой темы, где лежат снимки, polaroid для фото 20 века",
+  "never": "яркие цветные фото, стекло и градиенты, ровные рамки"
+ },
+ "indust": {
+  "name": "Индустриальный",
+  "fonts": {
+   "title_font": "Russo One",
+   "title_weight": 400,
+   "num_font": "Russo One",
+   "num_weight": 400,
+   "body_font": "Montserrat"
+  },
+  "look": {
+   "photo": "noir",
+   "shape": "hex",
+   "decor": "slash",
+   "kicker": "line",
+   "head": "left",
+   "card": "fill",
+   "caps": true,
+   "stat": "slant",
+   "note": "left"
+  },
+  "palettes": [
+   {
+    "bg": "#1B1D20",
+    "ink": "#ECECEA",
+    "muted": "#9BA0A5",
+    "accent": "#F0642A",
+    "accent2": "#F0642A",
+    "paper": "#2A2D31",
+    "dark": "#111315",
+    "on_dark": "#ECECEA"
+   },
+   {
+    "bg": "#1A1F24",
+    "ink": "#EAEEF0",
+    "muted": "#94A0A8",
+    "accent": "#F2B01E",
+    "accent2": "#F2B01E",
+    "paper": "#283037",
+    "dark": "#101418",
+    "on_dark": "#EAEEF0"
+   },
+   {
+    "bg": "#201C1A",
+    "ink": "#F0EBE6",
+    "muted": "#A3988F",
+    "accent": "#D8432B",
+    "accent2": "#D8A24A",
+    "paper": "#302A27",
+    "dark": "#141110",
+    "on_dark": "#F0EBE6"
+   }
+  ],
+  "essence": "Цех и сталь: графитовый фон, тёмные ч/б фото со скошенными углами, сигнальный цвет.",
+  "cover": "Скошенный кадр с механизмом или стройкой справа, заголовок серым, ключевое слово сигнальным цветом.",
+  "vary": "сигнальный цвет, техника и материалы этой темы, сторона скоса, порядок цифр",
+  "never": "скругления, пастель, засечки"
+ },
+ "artdeco": {
+  "name": "Ар-деко 1920-х",
+  "fonts": {
+   "title_font": "Prata",
+   "title_weight": 400,
+   "num_font": "Prata",
+   "num_weight": 400,
+   "body_font": "Lora"
+  },
+  "look": {
+   "photo": "sepia",
+   "shape": "round",
+   "decor": "deco",
+   "kicker": "text",
+   "head": "center",
+   "card": "outline",
+   "caps": false,
+   "stat": "deco",
+   "note": "plain"
+  },
+  "palettes": [
+   {
+    "bg": "#0E1717",
+    "ink": "#F0E6CF",
+    "muted": "#A89E85",
+    "accent": "#D2A24C",
+    "accent2": "#D2A24C",
+    "paper": "#182423",
+    "dark": "#081010",
+    "on_dark": "#F0E6CF"
+   },
+   {
+    "bg": "#1A1016",
+    "ink": "#F3E7D8",
+    "muted": "#AE9C90",
+    "accent": "#D9B36A",
+    "accent2": "#B5545C",
+    "paper": "#281A22",
+    "dark": "#10090D",
+    "on_dark": "#F3E7D8"
+   },
+   {
+    "bg": "#0F1524",
+    "ink": "#EEE8D8",
+    "muted": "#9FA0A0",
+    "accent": "#C9A35A",
+    "accent2": "#6FA3A0",
+    "paper": "#1A2236",
+    "dark": "#090D17",
+    "on_dark": "#EEE8D8"
+   }
+  ],
+  "essence": "Афиша и сейф 1920-х: двойная золотая рамка со срезанными углами, тёмный фон, симметрия.",
+  "cover": "Заголовок по центру в рамке, под ним предмет эпохи.",
+  "vary": "глубина фона, металл рамки, предмет эпохи, сколько слайдов симметричны",
+  "never": "неон, рукописные шрифты, асимметричный хаос"
+ },
+ "gazeta": {
+  "name": "Газета 1929",
+  "fonts": {
+   "title_font": "Oswald",
+   "title_weight": 700,
+   "num_font": "Oswald",
+   "num_weight": 700,
+   "body_font": "PT Serif"
+  },
+  "look": {
+   "photo": "mono",
+   "shape": "rect",
+   "decor": "rules",
+   "kicker": "tag",
+   "head": "left",
+   "card": "outline",
+   "caps": true,
+   "stat": "photo",
+   "note": "left"
+  },
+  "palettes": [
+   {
+    "bg": "#EFE9DC",
+    "ink": "#15130F",
+    "muted": "#6A6457",
+    "accent": "#C4161C",
+    "accent2": "#C4161C",
+    "paper": "#E2DAC8",
+    "dark": "#15130F",
+    "on_dark": "#EFE9DC"
+   },
+   {
+    "bg": "#F1EDE2",
+    "ink": "#14161A",
+    "muted": "#62666C",
+    "accent": "#1F4E8C",
+    "accent2": "#1F4E8C",
+    "paper": "#E3DFD2",
+    "dark": "#14161A",
+    "on_dark": "#F1EDE2"
+   },
+   {
+    "bg": "#ECE3D0",
+    "ink": "#1B1510",
+    "muted": "#6B6050",
+    "accent": "#8C3B12",
+    "accent2": "#8C3B12",
+    "paper": "#DED3BC",
+    "dark": "#1B1510",
+    "on_dark": "#ECE3D0"
+   }
+  ],
+  "essence": "Первая полоса: газетная бумага, чёрные линейки, ч/б фото, один цвет второй краски.",
+  "cover": "Заголовок-сенсация на всю ширину, ч/б фото справа, плашка «часть / дата».",
+  "vary": "вторая краска, заголовки как в газете того времени, колонки, снимки именно этой темы",
+  "never": "цветные фото, тёмные слайды больше одного, скругления"
+ },
+ "minimal": {
+  "name": "Минимализм",
+  "fonts": {
+   "title_font": "Montserrat",
+   "title_weight": 300,
+   "num_font": "Montserrat",
+   "num_weight": 300,
+   "body_font": "Montserrat",
+   "body_weight": 400
+  },
+  "look": {
+   "photo": "soft",
+   "shape": "rect",
+   "decor": "none",
+   "kicker": "text",
+   "head": "left",
+   "card": "outline",
+   "caps": false,
+   "stat": "dots",
+   "note": "top"
+  },
+  "palettes": [
+   {
+    "bg": "#F7F5F2",
+    "ink": "#2B2B2B",
+    "muted": "#706D6A",
+    "accent": "#1D7F8C",
+    "accent2": "#1D7F8C",
+    "paper": "#EFECE7",
+    "dark": "#26292B",
+    "on_dark": "#F7F5F2"
+   },
+   {
+    "bg": "#F5F6F7",
+    "ink": "#25282C",
+    "muted": "#696E74",
+    "accent": "#2F5BD0",
+    "accent2": "#2F5BD0",
+    "paper": "#EBEDF0",
+    "dark": "#22252A",
+    "on_dark": "#F5F6F7"
+   },
+   {
+    "bg": "#F8F4EF",
+    "ink": "#2E2925",
+    "muted": "#716960",
+    "accent": "#B5562F",
+    "accent2": "#B5562F",
+    "paper": "#F0E9E0",
+    "dark": "#2A2522",
+    "on_dark": "#F8F4EF"
+   }
+  ],
+  "essence": "Воздух: светлый фон, тонкий шрифт, один предмет и одна мысль на слайде.",
+  "cover": "Предмет справа на светлом фоне, тонкий заголовок слева, короткая линия под ним.",
+  "vary": "один акцент, предмет темы, где пустота, масштаб предмета",
+  "never": "орнамент, плашки, больше 30 слов на слайде, жирные заголовки"
+ },
+ "corp": {
+  "name": "Корпоративный",
+  "fonts": {
+   "title_font": "Oswald",
+   "title_weight": 700,
+   "num_font": "Oswald",
+   "num_weight": 700,
+   "body_font": "Montserrat"
+  },
+  "look": {
+   "photo": "none",
+   "shape": "rect",
+   "decor": "none",
+   "kicker": "line",
+   "head": "left",
+   "card": "fill",
+   "caps": true,
+   "stat": "bricks",
+   "note": "card"
+  },
+  "palettes": [
+   {
+    "bg": "#071C36",
+    "ink": "#F3F6FA",
+    "muted": "#97A6BA",
+    "accent": "#E3AE35",
+    "accent2": "#E3AE35",
+    "paper": "#10294A",
+    "dark": "#04111F",
+    "on_dark": "#F3F6FA"
+   },
+   {
+    "bg": "#0D2B2A",
+    "ink": "#F1F7F5",
+    "muted": "#93AFAB",
+    "accent": "#F0B64A",
+    "accent2": "#5BC2B0",
+    "paper": "#173B39",
+    "dark": "#071B1A",
+    "on_dark": "#F1F7F5"
+   },
+   {
+    "bg": "#F4F6F9",
+    "ink": "#0E2440",
+    "muted": "#5E6F85",
+    "accent": "#B7791F",
+    "accent2": "#1E5AA8",
+    "paper": "#E6EBF2",
+    "dark": "#0B1D35",
+    "on_dark": "#F4F6F9"
+   }
+  ],
+  "essence": "Отчёт сильной компании: глубокий синий, золото, крупные цифры, графики из предметов темы.",
+  "cover": "Городской или отраслевой кадр справа, заголовок в 3 строки, золотая строка с периодом.",
+  "vary": "база (синяя, зелёная, светлая), предмет графиков (коробки, вагоны, здания), карта региона",
+  "never": "стоковые рукопожатия, неон, рукописные шрифты"
+ },
+ "samarkand": {
+  "name": "Самарканд",
+  "fonts": {
+   "title_font": "Lora",
+   "title_weight": 400,
+   "num_font": "Lora",
+   "num_weight": 400,
+   "body_font": "Lora"
+  },
+  "look": {
+   "photo": "none",
+   "shape": "arch",
+   "decor": "girih",
+   "kicker": "text",
+   "head": "center",
+   "card": "outline",
+   "caps": false,
+   "stat": "arch",
+   "note": "card"
+  },
+  "palettes": [
+   {
+    "bg": "#0B1D42",
+    "ink": "#F3EBDA",
+    "muted": "#A9AEBE",
+    "accent": "#DDB465",
+    "accent2": "#4FB3B5",
+    "paper": "#142B58",
+    "dark": "#071330",
+    "on_dark": "#F3EBDA"
+   },
+   {
+    "bg": "#0C3A3E",
+    "ink": "#F4EDDB",
+    "muted": "#A3BCB8",
+    "accent": "#E0B766",
+    "accent2": "#E0B766",
+    "paper": "#154D51",
+    "dark": "#062528",
+    "on_dark": "#F4EDDB"
+   },
+   {
+    "bg": "#F3EAD8",
+    "ink": "#1C2A4A",
+    "muted": "#636776",
+    "accent": "#A8741F",
+    "accent2": "#1C6E77",
+    "paper": "#E8DBC1",
+    "dark": "#12203F",
+    "on_dark": "#F3EAD8"
+   }
+  ],
+  "essence": "Рукопись и майолика: кадры в форме айвана, гирих в углах, золото по лазури.",
+  "cover": "Рамка с гирихом, заголовок слева, памятник или предмет темы на закате справа.",
+  "vary": "лазурь, бирюза или пергамент; какой узор и памятник; для нерегиональной темы арка обрамляет её предмет",
+  "never": "прямоугольные фото там, где видна арка, неон, гротеск в заголовках"
+ },
+ "science": {
+  "name": "Научный",
+  "fonts": {
+   "title_font": "Rubik",
+   "title_weight": 700,
+   "num_font": "Rubik",
+   "num_weight": 700,
+   "body_font": "Rubik"
+  },
+  "look": {
+   "photo": "cool",
+   "shape": "round",
+   "decor": "grid",
+   "kicker": "text",
+   "head": "left",
+   "card": "fill",
+   "caps": false,
+   "stat": "tube",
+   "note": "card"
+  },
+  "palettes": [
+   {
+    "bg": "#F3F8FE",
+    "ink": "#0C2C5E",
+    "muted": "#577094",
+    "accent": "#1769DC",
+    "accent2": "#0FA3A3",
+    "paper": "#E1ECFA",
+    "dark": "#0A2348",
+    "on_dark": "#F3F8FE"
+   },
+   {
+    "bg": "#F3FAF7",
+    "ink": "#0E3B33",
+    "muted": "#4F756C",
+    "accent": "#0C8F6B",
+    "accent2": "#2C6FD6",
+    "paper": "#DFF1EA",
+    "dark": "#0A2C26",
+    "on_dark": "#F3FAF7"
+   },
+   {
+    "bg": "#F8F5FC",
+    "ink": "#2E1F52",
+    "muted": "#716589",
+    "accent": "#7A3FD0",
+    "accent2": "#E0567A",
+    "paper": "#ECE4F7",
+    "dark": "#221640",
+    "on_dark": "#F8F5FC"
+   }
+  ],
+  "essence": "Страница хорошего учебника: светло, схемы с номерами шагов, крупные объекты под микроскопом.",
+  "cover": "Учёный или объект исследования справа, название метода огромно слева.",
+  "vary": "цвет дисциплины, главный объект, вид схемы (шаги, разрез, до и после)",
+  "never": "тёмный фон, декор без смысла, схема без подписей"
+ },
+ "premium": {
+  "name": "Премиум",
+  "fonts": {
+   "title_font": "Playfair Display",
+   "title_weight": 400,
+   "num_font": "Prata",
+   "num_weight": 400,
+   "body_font": "Lora"
+  },
+  "look": {
+   "photo": "warm",
+   "shape": "rect",
+   "decor": "none",
+   "kicker": "text",
+   "head": "left",
+   "card": "outline",
+   "caps": false,
+   "stat": "lollipop",
+   "note": "big"
+  },
+  "palettes": [
+   {
+    "bg": "#0A0908",
+    "ink": "#F5EFE4",
+    "muted": "#A69B89",
+    "accent": "#D8A84E",
+    "accent2": "#D8A84E",
+    "paper": "#1A1714",
+    "dark": "#000000",
+    "on_dark": "#F5EFE4"
+   },
+   {
+    "bg": "#0D0B10",
+    "ink": "#F2EDF3",
+    "muted": "#A198A6",
+    "accent": "#C9B8A0",
+    "accent2": "#C9B8A0",
+    "paper": "#1B1820",
+    "dark": "#030204",
+    "on_dark": "#F2EDF3"
+   },
+   {
+    "bg": "#0A1210",
+    "ink": "#EFF3EE",
+    "muted": "#97A49C",
+    "accent": "#C8A96A",
+    "accent2": "#7FB79A",
+    "paper": "#15201C",
+    "dark": "#040807",
+    "on_dark": "#EFF3EE"
+   }
+  ],
+  "essence": "Витрина бутика: чёрный фон, один предмет крупно в тёплом свете, тонкая антиква с золотом.",
+  "cover": "Предмет занимает правую половину и выходит за край, слева имя крупно и строка под ним.",
+  "vary": "металл (золото, платина, бронза), предмет, выноски вокруг предмета, цифра во весь экран",
+  "never": "светлый фон, гротеск в заголовках, коллажи"
+ },
+ "bright": {
+  "name": "Яркий",
+  "fonts": {
+   "title_font": "Comfortaa",
+   "title_weight": 700,
+   "num_font": "Comfortaa",
+   "num_weight": 700,
+   "body_font": "Rubik"
+  },
+  "look": {
+   "photo": "none",
+   "shape": "circle",
+   "decor": "blobs",
+   "kicker": "text",
+   "head": "left",
+   "card": "fill",
+   "caps": false,
+   "stat": "bubble",
+   "note": "top"
+  },
+  "palettes": [
+   {
+    "bg": "#2A1259",
+    "ink": "#FFF6EC",
+    "muted": "#B9A9DA",
+    "accent": "#FF8A1F",
+    "accent2": "#FF5C5C",
+    "paper": "#3B1D78",
+    "dark": "#1B0A3D",
+    "on_dark": "#FFF6EC"
+   },
+   {
+    "bg": "#0B3B66",
+    "ink": "#F5FBFF",
+    "muted": "#9DBBD6",
+    "accent": "#FFC629",
+    "accent2": "#FF6F61",
+    "paper": "#134E84",
+    "dark": "#072744",
+    "on_dark": "#F5FBFF"
+   },
+   {
+    "bg": "#FFF4DC",
+    "ink": "#2B2350",
+    "muted": "#6F688E",
+    "accent": "#E5484D",
+    "accent2": "#2F9E8F",
+    "paper": "#FFE6B0",
+    "dark": "#2B2350",
+    "on_dark": "#FFF4DC"
+   }
+  ],
+  "essence": "Планетарий для школьников: сочные цвета, круглые кадры, плавные формы, крупные объекты.",
+  "cover": "Огромный предмет темы справа, заголовок в 3–4 строки, одно слово другим цветом.",
+  "vary": "пара цветов, предмет, сравнение «сколько таких влезет в такое», куда тянутся волны",
+  "never": "серый, мелкие таблицы, канцелярит"
+ },
+ "nature": {
+  "name": "Эко",
+  "fonts": {
+   "title_font": "Manrope",
+   "title_weight": 700,
+   "num_font": "Manrope",
+   "num_weight": 700,
+   "body_font": "Manrope"
+  },
+  "look": {
+   "photo": "warm",
+   "shape": "round",
+   "decor": "leaves",
+   "kicker": "line",
+   "head": "left",
+   "card": "fill",
+   "caps": false,
+   "stat": "leaf",
+   "note": "plain"
+  },
+  "palettes": [
+   {
+    "bg": "#F0E5CA",
+    "ink": "#2C3B26",
+    "muted": "#61674E",
+    "accent": "#2F6B3C",
+    "accent2": "#B5652B",
+    "paper": "#E4D6B3",
+    "dark": "#24301F",
+    "on_dark": "#F3EAD3"
+   },
+   {
+    "bg": "#E6EEE6",
+    "ink": "#1F3630",
+    "muted": "#566D64",
+    "accent": "#1F7A5C",
+    "accent2": "#C98A2B",
+    "paper": "#D5E2D6",
+    "dark": "#17302A",
+    "on_dark": "#EAF2EA"
+   },
+   {
+    "bg": "#E8EEF0",
+    "ink": "#1E3440",
+    "muted": "#556B76",
+    "accent": "#1C7A8F",
+    "accent2": "#D08A3E",
+    "paper": "#D6E1E5",
+    "dark": "#142832",
+    "on_dark": "#EBF1F3"
+   }
+  ],
+  "essence": "Полевой дневник: песок, зелень или вода, листья по углам, данные прямо на пейзаже.",
+  "cover": "Главный герой темы (корабль, дерево, зверь) справа, заголовок зелёным слева, ветви в углах.",
+  "vary": "среда (песок, лес, вода), растение, герой, что отмечено прямо на фото",
+  "never": "неон, чёрный фон, пластиковый 3D"
+ }
+}

@@ -99,6 +99,19 @@ async def test_orders_through_mcp(tmp_path: Path, order: Path) -> None:
         assert r.status_code == 404
 
 
+async def test_recent_designs_skip_current_order_and_orders_without_design(tmp_path: Path, order: Path) -> None:
+    s = settings(tmp_path)
+    path = mcp_path(s)
+    app = FastAPI()
+    app.mount(str(path), LazyMCP(build(s)))
+    (tmp_path / "6" / "work.json").write_text(json.dumps({"design": {"accent": "#112233"}}), encoding="utf-8")
+    (order / "work.json").write_text(json.dumps({"design": {"accent": "#FFFFFF"}}), encoding="utf-8")
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://bot") as c:
+        got = await tool(c, f"{path}/", "recent_designs", exclude_order=5)
+        assert got == [{"id": 6, "design": {"accent": "#112233"}}]
+        assert len(await tool(c, f"{path}/", "recent_designs")) == 2
+
+
 async def test_upload_link_for_big_files(tmp_path: Path, order: Path) -> None:
     """Большой PPTX/PDF задача загружает curl'ом по разовой ссылке, а не base64 в аргументе."""
     from urllib.parse import urlsplit

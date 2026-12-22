@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Сборка заказа SlideLab на своём движке — одна команда для задачи-дизайнера.
 
-    python3 render/build.py <папка с deck.json> [--name "Тема"] [--cover]
+    python3 render/build.py <папка с deck.json> [--name "Тема"] [--cover] [--history recent.json]
 
 В папке: deck.json и assets/ (фото, на которые ссылается deck.json).
 Результат — в <папка>/out/:
@@ -9,11 +9,15 @@
     иначе    →  «<Тема>.pptx» (редактируемый), «<Тема>.pdf» и preview.png (лист со всеми слайдами — посмотреть глазами)
 Код возврата 2, если движок нашёл ошибки (текст не влез) — их надо исправить в deck.json и собрать заново.
 
-Шрифты (Unbounded, Montserrat, PT Serif) ставятся в ~/.fonts при первом запуске — без них LibreOffice
+--history — список прошлых дизайнов (инструмент recent_designs коннектора SlideLab): движок предупредит, если новая
+презентация слишком похожа на одну из них. Отпечаток этой — out/design.json, его кладут в save_work → design.
+
+Шрифты из render/fonts ставятся в ~/.fonts при первом запуске — без них LibreOffice
 подменит шрифты в PDF.
 """
 
 import argparse
+import json
 import shutil
 import subprocess
 import sys
@@ -23,6 +27,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import engine  # noqa: E402
+import looks  # noqa: E402
 
 
 def ensure_fonts() -> None:
@@ -78,6 +83,7 @@ def main() -> int:
     ap.add_argument("folder", type=Path)
     ap.add_argument("--name", default=None, help="имя файлов (обычно тема заказа)")
     ap.add_argument("--cover", action="store_true", help="только обложка PNG")
+    ap.add_argument("--history", type=Path, help="recent.json — отпечатки прошлых презентаций")
     a = ap.parse_args()
 
     folder = a.folder.resolve()
@@ -92,10 +98,16 @@ def main() -> int:
 
     issues = engine.build(deck, tmp / "deck.pptx")
     for it in issues:
-        print(f"[{it.level}] слайд {it.slide}: {it.text}")
+        print(f"[{it.level}] {f'слайд {it.slide}' if it.slide else 'вся презентация'}: {it.text}")
+    data = json.loads(deck.read_text(encoding="utf-8"))
+    design = looks.fingerprint(data)
+    if a.history:
+        for old in json.loads(a.history.read_text(encoding="utf-8")):
+            if same := looks.compare(design, old.get("design") or old):
+                print(f"[repeat] похоже на заказ #{old.get('id', '?')}: {'; '.join(same)}")
     errors = [it for it in issues if it.level == "error" and (not a.cover or it.slide == 1)]
 
-    name = (a.name or engine.json.loads(deck.read_text(encoding="utf-8")).get("title") or "Презентация").strip()
+    name = (a.name or data.get("title") or "Презентация").strip()
     name = "".join(c for c in name if c not in '\\/:*?"<>|').strip() or "Презентация"
     pdf = to_pdf(tmp / "deck.pptx", tmp)
     if a.cover:
@@ -105,6 +117,7 @@ def main() -> int:
         shutil.copy(tmp / "deck.pptx", out / f"{name}.pptx")
         shutil.copy(pdf, out / f"{name}.pdf")
         sheet(png(pdf, tmp / "s", 640), out / "preview.png")
+    (out / "design.json").write_text(json.dumps(design, ensure_ascii=False), encoding="utf-8")
     shutil.rmtree(tmp)
     for f in sorted(out.iterdir()):
         print("ГОТОВО", f)

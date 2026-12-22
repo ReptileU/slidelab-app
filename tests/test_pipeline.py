@@ -24,6 +24,7 @@ BRIEF_KEYS = {
     "deadline",
     "presentation_lang",
     "design",
+    "style",
     "template_link",
     "need_text",
     "need_notes",
