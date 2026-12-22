@@ -63,10 +63,13 @@ export function money(n: number): string {
   return n.toLocaleString("ru-RU").replace(/\s/g, " ");
 }
 
+// Во многих телефонах нет узбекских названий месяцев — вместо «22-dekabr» они показывают «M12 22»
+const UZ_MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+
 export function formatDate(iso: string, lang: Lang): string {
-  const locale =
-    lang === "en" ? "en-GB" : lang === "uz" ? "uz-Latn-UZ" : "ru-RU";
-  return new Date(iso).toLocaleDateString(locale, {
+  const date = new Date(iso);
+  if (lang === "uz") return `${date.getDate()}-${UZ_MONTHS[date.getMonth()]}`;
+  return date.toLocaleDateString(lang === "en" ? "en-GB" : "ru-RU", {
     day: "numeric",
     month: "long",
   });

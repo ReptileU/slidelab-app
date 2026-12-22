@@ -1,5 +1,5 @@
 import { Ticket } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 import { useCatalog, useMe, useOrders, useT } from "../lib/app";
 import type { Key } from "../lib/i18n";

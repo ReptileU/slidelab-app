@@ -244,7 +244,7 @@ export const uz: Dict = {
   f_sources_ph: "Ma’ruza, darslik, sayt yoki video",
   f_files: "Fayllarni chatga yuboraman",
   f_test: "🧪 Test buyurtma",
-  f_test_s: "Faqat jamoaga ko'rinadi: bepul, to'lovsiz va ballsiz, statistikaga kirmaydi",
+  f_test_s: "Faqat jamoaga ko‘rinadi: bepul, to‘lovsiz va ballsiz, statistikaga kirmaydi",
   f_contact: "Telefon",
   f_contact_ph: "+998 __ ___ __ __",
   price_t: "Narx",

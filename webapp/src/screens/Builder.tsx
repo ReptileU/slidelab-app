@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Presentation, Sparkles } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 import { decksApi } from "../lib/api";
 import { useT } from "../lib/app";
@@ -69,7 +69,9 @@ export function Builder() {
       </Section>
 
       <Sheet open={creating} onClose={() => setCreating(false)} title={t("b_new")}>
-        <TextInput value={title} onChange={setTitle} placeholder={t("b_new_ph")} maxLength={120} />
+        <Group>
+          <TextInput value={title} onChange={setTitle} placeholder={t("b_new_ph")} maxLength={120} />
+        </Group>
         <div style={{ height: 12 }} />
         <Button disabled={!title.trim() || create.isPending} onClick={() => create.mutate()}>
           {t("b_create")}

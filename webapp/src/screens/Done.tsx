@@ -1,5 +1,5 @@
 import { BellRing, CheckCircle2, DoorOpen, Wallet } from "lucide-react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 
 import { useCatalog, useT } from "../lib/app";
 import { openChat } from "../lib/tg";

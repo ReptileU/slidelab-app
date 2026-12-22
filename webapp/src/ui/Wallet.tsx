@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Gift as GiftIcon, ImagePlus } from "lucide-react";
 import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 import { api, ApiError } from "../lib/api";
 import { useCatalog, useMe, useT } from "../lib/app";

@@ -1,6 +1,6 @@
 import { FileText, Home as HomeIcon, Package, Plus, Presentation, Ticket, UserRound } from "lucide-react";
 import { lazy, Suspense, useEffect } from "react";
-import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router";
 
 import { useCatalog, useLang, useMe, useT } from "./lib/app";
 import { ApiError } from "./lib/api";

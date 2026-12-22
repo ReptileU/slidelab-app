@@ -48,8 +48,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
           cache-dependency-path: webapp/package-lock.json
       - run: npm ci
       - run: npm run build
+
+  # Тот же образ, что собирает Render: поломка видна здесь, а не на живом боте
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t slidelab .
+      - run: docker run --rm slidelab uv run --no-dev python -c "import slidelab.cloud; print('ok')"

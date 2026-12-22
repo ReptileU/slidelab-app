@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, ExternalLink, Image as ImageIcon, LineChart, ListTree, Newspaper, Plus, Youtube } from "lucide-react";
+import { BookOpen, ExternalLink, Image as ImageIcon, LineChart, ListTree, Newspaper, Plus, SquarePlay } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { ApiError, researchApi } from "../lib/api";
@@ -114,7 +114,7 @@ export function AssistantSheet({
     { value: "photos", label: t("a_photos"), icon: ImageIcon },
     { value: "stats", label: t("a_stats"), icon: LineChart },
   ];
-  if (sources.data?.videos) tabs.push({ value: "videos", label: t("a_videos"), icon: Youtube });
+  if (sources.data?.videos) tabs.push({ value: "videos", label: t("a_videos"), icon: SquarePlay });
 
   const addPhoto = async (p: FoundPhoto) => {
     setBusy(p.url);

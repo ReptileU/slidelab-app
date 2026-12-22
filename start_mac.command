@@ -39,7 +39,7 @@ uv run python -m slidelab.core.seed
 if command -v npm >/dev/null 2>&1; then
   if [ ! -f webapp/dist/index.html ] || [ -n "$(find webapp/src webapp/index.html -newer webapp/dist/index.html 2>/dev/null | head -1)" ]; then
     echo "▸ Собираю Mini App..."
-    (cd webapp && { [ -d node_modules ] || npm ci --silent; } && npm run build --silent >/dev/null)
+    (cd webapp && { [ node_modules/.package-lock.json -nt package-lock.json ] || npm ci --silent; } && npm run build --silent >/dev/null)
   fi
 fi
 

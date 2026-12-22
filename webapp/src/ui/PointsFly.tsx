@@ -1,7 +1,7 @@
 import { Coins } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "react-router";
 
 import { useLang, useMe, useT } from "../lib/app";
 import { playTick } from "../lib/sound";

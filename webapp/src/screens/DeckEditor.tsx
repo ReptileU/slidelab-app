@@ -1,6 +1,6 @@
 import { BarChart3, ImagePlus, Play, Plus, Sparkles, Trash2, Type, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router";
 
 import { ApiError, decksApi } from "../lib/api";
 import { useT } from "../lib/app";

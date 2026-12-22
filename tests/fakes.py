@@ -12,6 +12,7 @@ from aiogram.client.session.base import BaseSession
 from aiogram.exceptions import TelegramBadRequest
 from aiogram.methods import TelegramMethod
 from aiogram.types import (
+    BotFullInfo,
     Chat,
     Document,
     File,
@@ -21,7 +22,6 @@ from aiogram.types import (
     PhotoSize,
     PreparedInlineMessage,
     TelegramObject,
-    User,
 )
 
 TOKEN = "42:TEST-token-for-slidelab"
@@ -80,8 +80,9 @@ class FakeSession(BaseSession):
             return ForumTopic(message_thread_id=next(self._ids), name="topic", icon_color=0)
         if returning is File:
             return File(file_id="f", file_unique_id="u", file_path="cover.jpg")
-        if returning is User:
-            return User(id=42, is_bot=True, first_name="SlideLab")
+        if returning is BotFullInfo:
+            flags = {k: False for k, f in BotFullInfo.model_fields.items() if f.annotation is bool}
+            return BotFullInfo.model_validate({**flags, "id": 42, "is_bot": True, "first_name": "SlideLab"})
         return True
 
     async def stream_content(

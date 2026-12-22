@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Component, StrictMode, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { HashRouter } from "react-router-dom";
+import { HashRouter } from "react-router";
 
 import { App } from "./App";
 import { LangProvider } from "./lib/app";
@@ -67,7 +67,7 @@ createRoot(document.getElementById("root")!).render(
     <QueryClientProvider client={queryClient}>
       <LangProvider>
         {/* HashRouter: статика раздаётся как есть, без серверных маршрутов */}
-        <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <HashRouter>
           <App />
         </HashRouter>
       </LangProvider>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 import { useMe } from "../lib/app";
 import { unlockAudio } from "../lib/sound";
