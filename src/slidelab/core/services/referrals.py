@@ -6,7 +6,9 @@
   и ещё ничего не покупал; себя пригласить нельзя; у человека один пригласивший;
 - другу — выгода сразу видна: за первую покупку деньгами баллов вдвое больше (обычные 50 + FRIEND_BONUS),
   то есть сразу бронзовый кейс. Второй скидки нет — со скидкой на первую презентацию ничего не путается;
-- пригласившему — INVITER_POINTS, когда друг впервые заплатит деньгами (не за регистрацию — иначе накрутят),
+- обоим — COVER_POINTS, когда владелец одобрил и бот отправил другу первую обложку (за регистрацию — ничего,
+  иначе накрутят; пригласившему — не больше COVER_LIMIT друзей за 30 дней);
+- пригласившему — INVITER_POINTS, когда друг впервые заплатит деньгами,
   и бонусы за количество оплативших друзей: за третьего — бесплатная презентация (купон),
   за десятого — баллы на золотой кейс (MILESTONES).
 """
@@ -25,6 +27,9 @@ from slidelab.core.models import Coupon, PackageBox, Payment, Referral, User
 from slidelab.core.models.base import as_utc, utcnow
 
 INVITER_POINTS = 100  # = бронзовый кейс
+COVER_POINTS = 20  # другу и пригласившему за первую обложку друга
+COVER_LIMIT = 10  # друзей за COVER_WINDOW, за которых пригласившему идут баллы за обложку
+COVER_WINDOW = timedelta(days=30)
 FRIEND_BONUS = 50  # сверх обычных 50 за первую покупку
 # оплативших друзей → бонус: ("coupon", 1) — купон на бесплатную презентацию до 20 слайдов, ("points", N) — баллы
 MILESTONES: dict[int, tuple[str, int]] = {3: ("coupon", 1), 10: ("points", 500)}
@@ -70,11 +75,22 @@ class ReferralReward:
 
 
 @dataclass(slots=True)
+class CoverReward:
+    """Друг получил первую обложку: сколько начислено каждому (пригласившему 0 — лимит на месяц)."""
+
+    inviter: User
+    friend: User
+    inviter_points: int
+    friend_points: int
+
+
+@dataclass(slots=True)
 class FriendRow:
     name: str
     joined_at: datetime
     paid_at: datetime | None
     points: int
+    cover_at: datetime | None = None
 
 
 @dataclass(slots=True)
@@ -150,6 +166,34 @@ class ReferralService:
         prize = service.roll(WELCOME)
         return await service.give(friend, prize, slides=SlideTier.S10)
 
+    async def on_cover(self, friend: User, order_id: int | None = None) -> CoverReward | None:
+        """Другу отправили первую обложку: баллы обоим. Повторные обложки — ничего."""
+        from slidelab.core.services.points import PointsService  # без цикла импортов
+
+        ref = await self.session.scalar(
+            select(Referral).where(Referral.friend_id == friend.id, Referral.cover_at.is_(None)).with_for_update()
+        )
+        if ref is None:
+            return None
+        inviter = await self.session.get(User, ref.inviter_id)
+        if inviter is None:
+            return None
+        now = self.clock()
+        recent = await self.session.scalar(
+            select(func.count())
+            .select_from(Referral)
+            .where(Referral.inviter_id == inviter.id, Referral.cover_at > now - COVER_WINDOW)
+        )
+        ref.cover_at = now
+        points = PointsService(self.session, self.clock)
+        mine = 0
+        if (recent or 0) < COVER_LIMIT:
+            mine = await points.grant(inviter, COVER_POINTS, PointsReason.REFERRAL_COVER, order_id=order_id)
+        await points.grant(friend, COVER_POINTS, PointsReason.REFERRAL_COVER, order_id=order_id)
+        ref.points = (ref.points or 0) + mine
+        await self.session.flush()
+        return CoverReward(inviter=inviter, friend=friend, inviter_points=mine, friend_points=COVER_POINTS)
+
     async def on_paid(self, friend: User, payment_id: int | None) -> ReferralReward | None:
         """Друг впервые заплатил деньгами: баллы обоим. Повторно — ничего."""
         from slidelab.core.services.points import PointsService  # без цикла импортов
@@ -184,7 +228,7 @@ class ReferralService:
             else:
                 await points.grant(inviter, value, PointsReason.REFERRAL_BONUS, payment_id=payment_id)
                 total += value
-        ref.points = total
+        ref.points = (ref.points or 0) + total  # баллы за обложку друга уже могли прийти
         await self.session.flush()
         return ReferralReward(
             inviter=inviter,
@@ -208,8 +252,10 @@ class ReferralService:
         ).all()
         out = Summary(code=code_for(inviter.id))
         for ref, friend in rows:
-            out.friends.append(FriendRow(friend.first_name or "—", ref.created_at, ref.paid_at, ref.points))
+            out.friends.append(
+                FriendRow(friend.first_name or "—", ref.created_at, ref.paid_at, ref.points, ref.cover_at)
+            )
+            out.earned += ref.points
             if ref.paid_at is not None:
                 out.paid += 1
-                out.earned += ref.points
         return out

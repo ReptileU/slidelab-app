@@ -214,11 +214,12 @@ export interface Gift {
 export interface Referrals {
   link: string;
   inviter_points: number;
+  cover_points: number; // обоим за бесплатную обложку друга
   friend_points: number;
   paid: number;
   earned: number;
   milestones: { friends: number; prize: "coupon" | "points"; points: number; reached: boolean }[];
-  friends: { name: string; joined_at: string; paid_at: string | null; points: number }[];
+  friends: { name: string; joined_at: string; paid_at: string | null; cover_at: string | null; points: number }[];
   invited: boolean;
   welcome: PointsBox | null; // приветственный кейс от друга — пока не открыт
 }

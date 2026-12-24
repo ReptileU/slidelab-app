@@ -331,6 +331,7 @@ class FriendOut(BaseModel):
     joined_at: datetime
     paid_at: datetime | None
     points: int
+    cover_at: datetime | None = None  # получил бесплатную обложку
 
 
 class MilestoneOut(BaseModel):
@@ -345,6 +346,7 @@ class ReferralsOut(BaseModel):
 
     link: str
     inviter_points: int  # пригласившему за друга, который заплатил
+    cover_points: int = 0  # обоим, когда друг получил бесплатную обложку
     friend_points: int  # другу за первую покупку (вместо обычных 50)
     paid: int
     earned: int
