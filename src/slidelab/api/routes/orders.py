@@ -324,15 +324,15 @@ async def invoice(
         out = await payments_flow.card_in_chat(flows.n, user, order.price, order=order)
         await session.commit()
         return out
-    payments_flow.ensure_stars(flows.n)
-    payment = await PaymentService(session).for_order(order, PaymentProvider.STARS)
+    provider = payments_flow.online_provider(flows.n, body.provider)
+    payment = await PaymentService(session).for_order(order, provider)
     await session.commit()
     slides = t(user.lang, "slides_" + order.slides.value)
-    return await payments_flow.stars_invoice(
+    return await payments_flow.online_invoice(
         payment,
         t(user.lang, "invoice_order", id=order.id),
         t(user.lang, "invoice_order_desc", topic=order.topic[:80], slides=slides),
-        bot=flows.bot,
+        notifier=flows.n,
     )
 
 

@@ -1,4 +1,4 @@
-import { Check, Copy, CreditCard, ImagePlus, Star } from "lucide-react";
+import { Check, Copy, CreditCard, ImagePlus, Star, Zap } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 
 import { ApiError } from "../lib/api";
@@ -31,7 +31,7 @@ export function PaySheet({
   title: string;
   amount: number;
   onClose: () => void;
-  createInvoice: (provider: "stars" | "card") => Promise<Invoice>;
+  createInvoice: (provider: "stars" | "click" | "card") => Promise<Invoice>;
   sendReceipt: (image: string) => Promise<unknown>;
   onPaid: () => void;
   onReceipt: () => void;
@@ -60,12 +60,12 @@ export function PaySheet({
     }, 300);
   }
 
-  async function pay(provider: "stars" | "card") {
+  async function pay(provider: "stars" | "click" | "card") {
     if (busy) return;
     setBusy(true);
     try {
       const invoice = await createInvoice(provider);
-      if (invoice.provider === "stars" && invoice.url) {
+      if (invoice.provider !== "card" && invoice.url) {
         onClose();
         const status = await openInvoice(invoice.url);
         if (status === "paid") {
@@ -131,6 +131,16 @@ export function PaySheet({
 
       {!card ? (
         <Group icons>
+          {catalog.data?.click && (
+            <Cell
+              icon={<Zap />}
+              title={t("pay_click")}
+              subtitle={t("pay_click_x")}
+              chevron
+              disabled={busy}
+              onClick={() => pay("click")}
+            />
+          )}
           {starsOn && (
             <Cell
               icon={<Star fill="currentColor" />}

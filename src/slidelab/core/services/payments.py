@@ -40,6 +40,11 @@ STARS = "XTR"
 UZS = "UZS"
 
 
+def invoice_amount(payment: Payment) -> int:
+    """Сумма в счёте Telegram: сумы передаются в тийинах (×100), звёзды — как есть."""
+    return payment.amount * 100 if payment.provider is PaymentProvider.CLICK else payment.amount
+
+
 @dataclass(frozen=True, slots=True)
 class PaidResult:
     payment: Payment
@@ -143,7 +148,7 @@ class PaymentService:
         payment = await repo.get_payment(self.session, payment_id)
         if payment.status is not PaymentStatus.PENDING:
             raise InvalidTransitionError("Счёт уже оплачен или отменён")
-        if (payment.amount, payment.currency) != (amount, currency):
+        if (invoice_amount(payment), payment.currency) != (amount, currency):
             raise InvalidTransitionError("Сумма счёта изменилась — запросите новый")
         if payment.order_id is not None:
             order = await repo.get_order(self.session, payment.order_id)

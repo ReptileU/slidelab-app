@@ -98,6 +98,8 @@ class Settings(BaseSettings):
     pay_zoomrad: str = ""
     pay_name: str = ""
     stars: bool = True  # оплата звёздами Telegram
+    # Токен CLICK из @BotFather → Payments. Пусто — кнопки «Click» в приложении нет
+    click_provider_token: SecretStr | None = None
     credit_days: int = 3  # сколько дней после сдачи заказ можно засчитать в пакет (0 — выключить)
     # Подарок Telegram за пакет: «эмодзи:звёзды», пусто — без подарка
     gift_week: str = "🧸:15"
@@ -148,6 +150,7 @@ class Settings(BaseSettings):
         "redis_url",
         "post_bot_token",
         "webhook_url",
+        "click_provider_token",
         mode="before",
     )
     @classmethod

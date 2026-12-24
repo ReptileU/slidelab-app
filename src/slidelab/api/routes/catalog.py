@@ -65,4 +65,5 @@ async def get_catalog(
         bot_username=settings.bot_username,
         channel_username=settings.channel.lstrip("@") or "slidelab_uz",
         stars=settings.stars,
+        click=settings.click_provider_token is not None,
     )

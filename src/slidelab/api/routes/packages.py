@@ -102,17 +102,17 @@ async def invoice(
         await flows.plan_payment(user, plan, credit_id or 0, as_gift=body.gift)
         await session.commit()
         return InvoiceOut(provider="card", amount=quote.amount, currency="UZS")
-    payments_flow.ensure_stars(flows.n)
+    provider = payments_flow.online_provider(flows.n, body.provider)
     package_plan = await repo.get_plan(session, plan)
-    payment = await payments.for_plan(user.id, plan, PaymentProvider.STARS, credit_id, as_gift=body.gift)
+    payment = await payments.for_plan(user.id, plan, provider, credit_id, as_gift=body.gift)
     await session.commit()
     count = package_plan.count - (quote.credit.units if quote.credit else 0)
     title = t(user.lang, "invoice_package", plan=t(user.lang, "plan_" + plan.value))
-    return await payments_flow.stars_invoice(
+    return await payments_flow.online_invoice(
         payment,
         ("🎁 " + title) if body.gift else title,
         t(user.lang, "invoice_package_desc", count=count, days=package_plan.days),
-        bot=flows.bot,
+        notifier=flows.n,
     )
 
 

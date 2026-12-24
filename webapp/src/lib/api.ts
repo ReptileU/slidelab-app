@@ -66,7 +66,7 @@ export const api = {
   cancelOrder: (id: number) => post<Order>(`/orders/${id}/cancel`),
   coverFirst: (id: number) => post<Order>(`/orders/${id}/cover-first`),
   redoCover: (id: number, text: string) => post(`/orders/${id}/redo-cover`, { text }),
-  orderInvoice: (id: number, provider: "stars" | "card") =>
+  orderInvoice: (id: number, provider: "stars" | "click" | "card") =>
     post<Invoice>(`/orders/${id}/invoice`, { provider, app: true }),
   orderReceipt: (id: number, image: string) => post(`/orders/${id}/receipt`, { image }),
   revise: (id: number, text: string, marks: SlideMark[] = [], shots: string[] = []) =>
@@ -83,7 +83,7 @@ export const api = {
   },
   sendFiles: (id: number) => post(`/orders/${id}/send-files`),
 
-  packageInvoice: (plan: BuyPlan, provider: "stars" | "card", gift = false) =>
+  packageInvoice: (plan: BuyPlan, provider: "stars" | "click" | "card", gift = false) =>
     post<Invoice>(`/packages/${plan}/invoice`, { provider, app: true, gift }),
   packageReceipt: (plan: BuyPlan, image: string, gift = false) => post(`/packages/${plan}/receipt`, { image, gift }),
   lucky: () => request<LuckyInfo>("/packages/lucky"),

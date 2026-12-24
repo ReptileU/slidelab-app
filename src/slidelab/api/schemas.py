@@ -101,6 +101,7 @@ class CatalogOut(BaseModel):
     bot_username: str
     channel_username: str
     stars: bool  # STARS=0 — оплата звёздами выключена
+    click: bool = False  # задан CLICK_PROVIDER_TOKEN — можно платить через Click
 
 
 class QuoteIn(BaseModel):
@@ -154,7 +155,7 @@ class OrderOut(BaseModel):
 
 
 class InvoiceIn(BaseModel):
-    provider: Literal["stars", "card"]
+    provider: Literal["stars", "click", "card"]
     # Перевод прямо в приложении: реквизиты вернутся в ответе, а не придут в чат
     app: bool = False
     gift: bool = False  # пакет покупают в подарок другу
@@ -204,7 +205,7 @@ class ReceiptIn(BaseModel):
 
 
 class InvoiceOut(BaseModel):
-    provider: Literal["stars", "card"]
+    provider: Literal["stars", "click", "card"]
     url: str | None = None  # ссылка для Telegram.WebApp.openInvoice
     amount: int
     currency: str
