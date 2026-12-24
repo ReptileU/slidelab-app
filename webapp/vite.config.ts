@@ -13,9 +13,13 @@ export default defineConfig({
     target: "es2020",
     sourcemap: true,
     cssCodeSplit: false,
-    rollupOptions: {
+    rolldownOptions: {
       // Библиотеки отдельно: меняются редко и остаются в кэше между обновлениями приложения
-      output: { manualChunks: { vendor: ["react", "react-dom", "react-router-dom", "@tanstack/react-query"] } },
+      output: {
+        codeSplitting: {
+          groups: [{ name: "vendor", test: /node_modules[\\/](react|react-dom|scheduler|react-router|@tanstack)[\\/]/ }],
+        },
+      },
     },
   },
 });

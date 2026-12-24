@@ -19,6 +19,7 @@ Telegram-бот + мини-приложение (React) для заказа пр
 | Подарки | `core/services/gifts.py` |
 | Конвейер заказа (папка orders/<id>: brief, review) | `core/services/pipeline.py` |
 | Дизайнер на Claude API (сам делает обложку/презентацию/правки сразу после заказа) | `designer/`: `rules.md` — правила дизайна (промпт), `agent.py` — цикл с моделью, `render.py` — HTML → PNG/PDF/PPTX, `photos.py` — фото Wikimedia, `worker.py` — берёт заказы |
+| Движок презентаций для задачи-дизайнера | `render/`: `DECK.md` — правила и макеты, `styles.json` — паспорта 12 стилей, `looks.py` — облик и проверка на похожесть, `engine.py` — макеты и статистика, `build.py` — сборка |
 | Тексты бота (ru/uz/en) | `core/i18n/` |
 | API для мини-приложения | `api/routes/` (orders, me, packages, catalog, gifts, support) |
 | Команды и кнопки клиента в боте | `bot/routers/` (start, order, orders, payments, support) |
@@ -28,9 +29,9 @@ Telegram-бот + мини-приложение (React) для заказа пр
 ### Мини-приложение (`webapp/src/`)
 | Что меняем | Файл |
 |---|---|
-| Экраны | `screens/` (Home, NewOrder — анкета, QuickCover — бесплатная обложка, OrderDetail, Orders, Packages, Profile, Invite, Styles, Done, Demo) |
+| Экраны | `screens/` (Home, NewOrder — анкета «один вопрос — один экран», QuickCover — бесплатная обложка, OrderDetail, Orders, Packages, Profile, Invite, Styles, Done, Demo) |
 | Общие кусочки интерфейса | `ui/index.tsx` (кнопки, поля, группы) |
-| Анкета: блоки и выбор дизайна | `ui/FormKit.tsx` |
+| Анкета: блоки и выбор дизайна; живая обложка сверху | `ui/FormKit.tsx`; `ui/SlidePreview.tsx` |
 | Кейсы и рулетка | `ui/PointsCase.tsx`, выпадение — `ui/LuckyPack.tsx` |
 | Карты: пакет / скидка / купон | `ui/PackCard.tsx`, `ui/Discount.tsx`, `ui/Coupon.tsx` |
 | Запросы к API, типы | `lib/api.ts`, `lib/types.ts` |
@@ -39,7 +40,10 @@ Telegram-бот + мини-приложение (React) для заказа пр
 | **Стили** | `styles/NN-раздел.css` (список — в `styles.css`): анкета → `15-form.css`, кейсы и баллы → `12-points-cases.css`, приглашение → `13-invite.css`, пакеты → `07-packages.css`, ПК-раскладка → `09-desktop.css`. Порядок файлов важен: чем позже, тем сильнее правило |
 
 ### Тесты (`tests/`)
-По файлу на тему: test_orders, test_payments, test_points, test_referrals, test_quick_cover, test_api, test_bot_flow, test_staff_users…
+По файлу на тему: test_orders, test_payments, test_points, test_referrals, test_quick_cover, test_api, test_bot_flow, test_staff_users, test_render_engine…
+
+> Конструктор презентаций («Собрать самому») убран из мини-приложения 22.12.2026; на сервере остались `/decks`, `/research`
+> и таблицы `decks`, `deck_assets`, `credits_ledger`. Экраны — в истории git.
 
 ## Команды
 ```bash

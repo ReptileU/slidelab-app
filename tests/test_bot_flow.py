@@ -417,7 +417,7 @@ async def test_widget_order_card_and_live_status(h: Harness) -> None:
 
     # тап «Заказать»: 16–20 слайдов, обычно, английский, конспект + юмор (2 | 4)
     query = {"id": "q1", "from": {"id": CLIENT, "is_bot": False, "first_name": "Аня"}, "data": "o:1126"}
-    query |= {"chat": {"id": CLIENT, "type": "private"}, "message_id": 100}
+    query |= {"chat_instance": "c", "type": {"type": "data"}, "message_id": 100}  # поля Bot API 10.5: chat не приходит
     await h.send(Update.model_validate({"update_id": next(ids), "widget_query": query}))
     assert h.tg.of("AnswerWidgetQuery")[-1].data == "ok"
     assert json.loads(h.tg.of("EditMessageWidgetData")[-1].chat_data)["st"] == 1
@@ -477,7 +477,7 @@ async def test_pay_card_receipt_and_confirm(h: Harness) -> None:
         await onboard(h)
         await h.text("Новая презентация")
         q = {"id": "q1", "from": {"id": CLIENT, "is_bot": False, "first_name": "Аня"}, "data": "o:1100"}
-        q |= {"chat": {"id": CLIENT, "type": "private"}, "message_id": 100}
+        q |= {"chat_instance": "c", "type": {"type": "data"}, "message_id": 100}
         await h.send(Update.model_validate({"update_id": next(ids), "widget_query": q}))
         await h.text("Экономика Японии")
         order = await h.order()
@@ -487,7 +487,7 @@ async def test_pay_card_receipt_and_confirm(h: Harness) -> None:
 
         # «Я оплатил» в карточке → просим чек, карточка «пришлите скриншот»
         pq = {"id": "q2", "from": {"id": CLIENT, "is_bot": False, "first_name": "Аня"}, "data": f"p:order:{order.id}:0"}
-        pq |= {"chat": {"id": CLIENT, "type": "private"}, "message_id": 101}
+        pq |= {"chat_instance": "c", "type": {"type": "data"}, "message_id": 101}
         widgets_store = __import__("slidelab.telegram.widgets.service", fromlist=["x"]).store_for(SETTINGS.data_dir)
         widgets_store.update(f"pay:{CLIENT}:101", {"data": state})  # карточка оплаты — сообщение 101
         await h.send(Update.model_validate({"update_id": next(ids), "widget_query": pq}))

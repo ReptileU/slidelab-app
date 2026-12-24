@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Any
 from aiogram import Bot
 from aiogram.exceptions import TelegramAPIError, TelegramBadRequest
 from aiogram.fsm.state import State, StatesGroup
+from aiogram.methods import AnswerWidgetQuery, EditMessageWidgetData, SendWidget
 from aiogram.types import InlineKeyboardMarkup
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -21,7 +22,7 @@ from slidelab.core.models import Order, User
 from slidelab.core.services.packages import PackageService
 
 from . import cards
-from .api import AnswerWidgetQuery, EditMessageWidgetData, SendWidget, WidgetQuery
+from .api import CardQuery
 
 if TYPE_CHECKING:
     from aiogram import Dispatcher
@@ -90,6 +91,7 @@ async def send_order_card(
             SendWidget(
                 chat_id=user.tg_id,
                 html=cards.order_html(lang),
+                parse_mode=None,  # подпись — обычный текст: в теме заказа бывают «<» и «&»
                 caption=str(cards.ORDER_TEXTS[lang]["caption"]),
                 chat_data=await _price_state(session, user),
                 allow_queries=True,
@@ -103,15 +105,14 @@ async def send_order_card(
     return True
 
 
-async def handle_query(dp: Dispatcher, bot: Bot, raw: dict[str, Any]) -> None:
+async def handle_query(dp: Dispatcher, bot: Bot, q: CardQuery) -> None:
     """Тап «Заказать» в карточке: запоминаем выбор, просим тему, карточка показывает «напишите тему»."""
-    q = WidgetQuery.parse(raw)
     if q.data.startswith("p:"):
         await handle_pay_query(dp, bot, q)
         return
     choice = cards.parse_order_request(q.data)
-    tg = q.from_user
-    if choice is None or tg is None or q.chat_id is None:
+    tg = q.user
+    if choice is None:
         await bot(AnswerWidgetQuery(widget_query_id=q.id, data="bad"))
         return
     tier, deadline, plang, text, notes, humor = choice
@@ -176,6 +177,7 @@ async def send_status_card(bot: Bot, order: Order, user: User, store: CardStore)
             SendWidget(
                 chat_id=user.tg_id,
                 html=cards.status_html(lang),
+                parse_mode=None,  # подпись — обычный текст: в теме заказа бывают «<» и «&»
                 caption=cards.status_caption(order, lang),
                 chat_data=state,
             )
@@ -259,6 +261,7 @@ async def send_pay_card(
             SendWidget(
                 chat_id=user.tg_id,
                 html=cards.pay_html(lang),
+                parse_mode=None,  # подпись — обычный текст: в теме заказа бывают «<» и «&»
                 caption=cards.PAY_TEXTS[lang]["caption"],
                 chat_data=cards.pay_state(data),
                 allow_queries=True,
@@ -282,14 +285,14 @@ async def set_pay_step(bot: Bot, store: CardStore, chat_id: int, message_id: int
         store.update(key, {"data": data})
 
 
-async def handle_pay_query(dp: Dispatcher, bot: Bot, q: WidgetQuery) -> None:
+async def handle_pay_query(dp: Dispatcher, bot: Bot, q: CardQuery) -> None:
     """«Я оплатил» в карточке — как кнопка «Я оплатил картой»: ждём чек, карточка просит скриншот."""
     from slidelab.core.i18n import t
     from slidelab.telegram.states import ReceiptForm
 
     parsed = cards.parse_pay_request(q.data)
-    tg = q.from_user
-    if parsed is None or tg is None or q.chat_id is None:
+    tg = q.user
+    if parsed is None:
         await bot(AnswerWidgetQuery(widget_query_id=q.id, data="bad"))
         return
     kind, ref, credit = parsed

@@ -1,4 +1,4 @@
-import type { Key } from "./i18n";
+import { formatDate, type Key } from "./i18n";
 import type { Deadline, OrderStatus, Package, Prices, Quote, SlideTier } from "./types";
 
 export const TIERS: SlideTier[] = ["s10", "s20", "s30"];
@@ -128,7 +128,11 @@ export function earliestNormal(now = new Date()): Date {
 
 /** «20 нояб., 15:00» — срок для кнопки и сводки. */
 export function formatDue(iso: string, lang: string): string {
-  return new Date(iso).toLocaleString(lang === "en" ? "en-GB" : lang === "uz" ? "uz-UZ" : "ru-RU", {
+  if (lang === "uz") {
+    const d = new Date(iso); // узбекских месяцев в телефоне может не быть — берём свои
+    return `${formatDate(iso, "uz")}, ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  }
+  return new Date(iso).toLocaleString(lang === "en" ? "en-GB" : "ru-RU", {
     day: "numeric",
     month: "short",
     hour: "2-digit",

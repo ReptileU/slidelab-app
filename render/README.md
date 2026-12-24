@@ -1,13 +1,16 @@
-# SlideLab render — движок презентаций без Canva (прототип)
+# SlideLab render — движок презентаций
 
-deck.json (тема + слайды по макетам) → редактируемый PPTX + PDF + отчёт проверки.
+deck.json (стиль или своя тема + слайды по макетам) → редактируемый PPTX + PDF + отчёт проверки.
 
-    ./render.sh decks/aral      # собрать, отрендерить PDF/PNG и лист со всеми слайдами (decks/aral/r/all.png)
+    python3 render/build.py <папка> --name "Тема" [--cover] [--history recent.json]
 
-- Правила содержания и дизайна: «Книга правил SlideLab» (Claude Docs).
-- Макеты: cover, hook, bignum, chart, flow, story, three, timeline, split, end, sources (engine.py → LAYOUTS).
-- Картинки: decks/<тема>/assets/<file> + поле image.file в слайде; без файла ставится заглушка с описанием.
-- Шрифты (OFL): Montserrat, Unbounded, PT Serif — в fonts/. Для LibreOffice: скопировать в ~/.fonts.
+| Файл | Что внутри |
+|---|---|
+| `DECK.md` | как описать презентацию: макеты, поля, правила уникальности — читать целиком перед работой |
+| `styles.json` | паспорта 12 готовых стилей витрины (палитры, шрифты, облик, что менять и что нельзя) |
+| `looks.py` | облик: обработка фото, форма кадра, орнамент фона; сравнение с прошлыми презентациями |
+| `engine.py` | макеты, подача статистики (`draw_stat`, `draw_trend`), проверки |
+| `build.py` | сборка одной командой |
+| `fonts/` | шрифты (все OFL/Apache, с кириллицей и o‘ g‘); ставятся сами |
 
-Следующие шаги: фото (Unsplash/Wikimedia/Higgsfield), слайды «картинка + данные» (подписи по предметам фото),
-встраивание шрифтов в PPTX, подключение к боту вместо Canva.
+Правила содержания для людей — «Книга правил SlideLab» (Claude Docs).
