@@ -17,7 +17,7 @@ from slidelab.core.services.gifts import gift_card_path, link
 from slidelab.core.services.payments import PaidResult, PaymentService
 from slidelab.core.services.pipeline import Pipeline, fmt_of, formats_of
 from slidelab.core.services.points import PER_PRESENTATION
-from slidelab.core.services.referrals import FRIEND_BONUS, INVITER_POINTS, ReferralReward, ReferralService
+from slidelab.core.services.referrals import COVER_POINTS, FRIEND_BONUS, INVITER_POINTS, ReferralReward, ReferralService
 from slidelab.core.services.referrals import PREFIX as REF_PREFIX
 from slidelab.core.services.referrals import code_for as ref_code
 from slidelab.telegram import keyboards as kb
@@ -238,8 +238,29 @@ class Flows:
             markup,
             name=html.escape(views.client_name(inviter)),
             n=PER_PRESENTATION + FRIEND_BONUS,
+            c=COVER_POINTS,
         )
-        await self.n.client(inviter, "ref_joined", None, name=html.escape(views.client_name(friend)), n=INVITER_POINTS)
+        await self.n.client(
+            inviter, "ref_joined", None, name=html.escape(views.client_name(friend)), n=INVITER_POINTS, c=COVER_POINTS
+        )
+
+    async def referral_cover(self, friend: User, order_id: int) -> None:
+        """Другу ушла первая обложка: баллы ему и пригласившему, обоим — сообщение."""
+        reward = await ReferralService(self.n.session).on_cover(friend, order_id)
+        if reward is None:
+            return
+        await self.n.session.commit()
+        await self.points_earned(friend, reward.friend_points)
+        if reward.inviter_points:
+            await self.n.client(
+                reward.inviter,
+                "ref_cover",
+                None,
+                name=html.escape(views.client_name(friend)),
+                n=reward.inviter_points,
+                total=reward.inviter.points or 0,
+                more=INVITER_POINTS,
+            )
 
     async def referral_paid(self, reward: ReferralReward) -> None:
         """Приглашённый впервые заплатил: пригласившему баллы (и бонус за 3 / 10 друзей)."""

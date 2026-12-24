@@ -147,6 +147,7 @@ async def my_referrals(viewer: ViewerDep, session: SessionDep, settings: Setting
     return ReferralsOut(
         link=f"https://t.me/{settings.bot_username}?start={refs.PREFIX}{summary.code}",  # имя бота уже без t.me/
         inviter_points=refs.INVITER_POINTS,
+        cover_points=refs.COVER_POINTS,
         friend_points=PER_PRESENTATION + refs.FRIEND_BONUS,
         paid=summary.paid,
         earned=summary.earned,
@@ -155,7 +156,8 @@ async def my_referrals(viewer: ViewerDep, session: SessionDep, settings: Setting
             for n, (kind, v) in refs.MILESTONES.items()
         ],
         friends=[
-            FriendOut(name=f.name, joined_at=f.joined_at, paid_at=f.paid_at, points=f.points) for f in summary.friends
+            FriendOut(name=f.name, joined_at=f.joined_at, paid_at=f.paid_at, points=f.points, cover_at=f.cover_at)
+            for f in summary.friends
         ],
         invited=await service.pending_for(viewer.user),
         welcome=_box_out(points.WELCOME) if await service.welcome_available(viewer.user) else None,

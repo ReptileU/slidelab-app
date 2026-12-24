@@ -60,7 +60,9 @@ async def on_cover_file(message: Message, state: FSMContext, session: AsyncSessi
     await OrderService(session).cover_sent(order, actor_id=user.id)
     await flows.sync(order)
     await session.commit()
-    await flows.send_cover_file(order, await owner_of(session, order), ref.file_id, photo=bool(message.photo))
+    client = await owner_of(session, order)
+    await flows.send_cover_file(order, client, ref.file_id, photo=bool(message.photo))
+    await flows.referral_cover(client, order.id)
     await flows.n.refresh_card(order, "обложка отправлена клиенту")
     await session.commit()
 
@@ -292,6 +294,7 @@ async def on_review_send(
         await flows.sync(order)
         await session.commit()
         pipe.archive_review(order.id, kind)
+        await flows.referral_cover(client, order.id)
         note = "обложка отправлена клиенту — ждём его ответа"
     else:
         links = pipe.review_links(order.id)
