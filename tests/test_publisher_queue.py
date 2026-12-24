@@ -1,7 +1,7 @@
 """Очередь постов канала: старый неотвеченный пост не держит новые."""
 
 import json
-from datetime import datetime, timedelta
+from datetime import timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -19,7 +19,7 @@ async def test_overdue_posts_do_not_block_new(tmp_path: Path, monkeypatch: pytes
     monkeypatch.setattr(publisher, "_cfg", {"admin_id": 1})
 
     def post(name: str, days: int) -> None:
-        when = datetime.now() + timedelta(days=days)
+        when = publisher._now() + timedelta(days=days)
         (tmp_path / f"{name}.txt").write_text(f"time: {when:%Y-%m-%d %H:%M}\n---\n{name}", encoding="utf-8")
 
     def status() -> dict[str, str]:
