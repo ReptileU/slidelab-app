@@ -60,6 +60,23 @@ def with_service_url(settings: Settings, env: dict[str, str] | None = None) -> S
     return settings.model_copy(update=update) if update else settings
 
 
+def seed_posts_state(settings: Settings) -> bool:
+    """Переезд бота с компьютера: статусы постов берём из content/posts/state.seed.json — один раз на версию файла,
+    иначе уже вышедшие посты снова придут на одобрение."""
+    seed = settings.content_dir / "posts" / "state.seed.json"
+    if not seed.is_file():
+        return False
+    raw = seed.read_bytes()
+    done = settings.data_dir / "posts_seeded.txt"  # data/ живёт в базе — переживает перезапуски
+    mark = hashlib.sha256(raw).hexdigest()
+    if done.is_file() and done.read_text(encoding="utf-8").strip() == mark:
+        return False
+    (settings.content_dir / "posts" / "state.json").write_bytes(raw)
+    done.parent.mkdir(parents=True, exist_ok=True)
+    done.write_text(mark, encoding="utf-8")
+    return True
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     settings = with_service_url(settings or get_settings())
@@ -92,6 +109,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             await mirror.restore()
         except Exception:
             log.exception("Файлы из базы не восстановлены — работаем с пустой папкой")
+        if seed_posts_state(settings):
+            log.info("Статусы постов взяты из state.seed.json")
         await dp.emit_startup(bot=bot)
         try:
             me = await bot.get_me()
