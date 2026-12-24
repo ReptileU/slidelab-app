@@ -1,6 +1,7 @@
 time: 2026-12-28 19:00
 images: smm/oshibki_1.jpg, smm/oshibki_2.jpg, smm/oshibki_3.jpg, smm/oshibki_4.jpg, smm/oshibki_5.jpg, smm/oshibki_6.jpg, smm/oshibki_7.jpg
 carousel: yes
+button: Обложка бесплатно · Bepul | https://t.me/slidelab_order_bot?startapp=cover
 ---
 <b>Какая ошибка про вас?</b>
 <b>Qaysi xato siz haqingizda?</b>

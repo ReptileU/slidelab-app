@@ -1,7 +1,6 @@
 time: 2027-01-14 12:00
 images: smm/ekzameny.jpg
+button: Обложка бесплатно · Bepul | https://t.me/slidelab_order_bot?startapp=cover
 ---
 <b>Успеете спокойно.</b>
 <b>Bemalol ulgurasiz.</b>
-
-@slidelab_order_bot

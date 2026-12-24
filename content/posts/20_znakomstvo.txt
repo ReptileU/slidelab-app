@@ -1,8 +1,7 @@
-time: 2026-12-24 12:00
+time: 2026-12-24 10:00
 images: smm/znakomstvo.jpg
+button: Открыть · Ochish | https://t.me/slidelab_order_bot?startapp=channel
 pin: yes
 ---
 <b>Тема ваша. Дизайн под неё.</b>
 <b>Mavzu sizdan. Dizayn bizdan.</b>
-
-@slidelab_order_bot

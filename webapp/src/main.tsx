@@ -18,7 +18,8 @@ initTelegram();
   const view = new URLSearchParams(location.search).get("view"); // кнопка «Посмотреть» под готовой презентацией
   const order = /^order_(\d+)$/.exec(start) ?? (view && /^\d+$/.test(view) ? [view, view] : null);
   const demo = start === "demo" || new URLSearchParams(location.search).has("demo");
-  const go = new URLSearchParams(location.search).get("go"); // кнопка «Продлить пакет» под напоминанием
+  // кнопка «Продлить пакет» под напоминанием; из канала — t.me/<бот>?startapp=cover
+  const go = new URLSearchParams(location.search).get("go") ?? start;
   if (demo) history.replaceState(null, "", `${location.pathname}${location.search}#/demo`);
   else if (go === "complete" && /^\d+$/.test(new URLSearchParams(location.search).get("id") ?? ""))
     history.replaceState(null, "", `${location.pathname}${location.search}#/order?complete=${new URLSearchParams(location.search).get("id")}`); // обложка понравилась — дооформить

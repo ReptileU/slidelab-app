@@ -1,7 +1,6 @@
 time: 2027-01-04 19:00
 video: smm/reel_tema_dizayn.mp4
+button: Обложка бесплатно · Bepul | https://t.me/slidelab_order_bot?startapp=cover
 ---
 <b>Ваша тема? Обложка бесплатно.</b>
 <b>Mavzuingiz qanday? Muqova bepul.</b>
-
-@slidelab_order_bot
