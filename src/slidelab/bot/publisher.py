@@ -5,6 +5,7 @@
 
     time: 2026-10-26 10:00             ← когда опубликовать (время компьютера)
     images: media/foto1.jpg, portfolio/01_ar-deko.png   ← необязательно, до 10 картинок
+    carousel: yes                      ← необязательно: картинки листаются вбок, а не сеткой
     pin: yes                           ← необязательно: закрепить после публикации
     ---
     Текст поста (можно <b>жирный</b>, <i>курсив</i>, <a href="...">ссылки</a>)
@@ -32,11 +33,14 @@ from pathlib import Path
 
 import aiohttp
 from aiogram import Bot, F, Router
+from aiogram.exceptions import TelegramBadRequest
 from aiogram.filters import Command, StateFilter
 from aiogram.types import (
     CallbackQuery,
     FSInputFile,
     InputMediaPhoto,
+    InputRichMessage,
+    InputRichMessageMedia,
     Message,
 )
 from aiogram.utils.keyboard import InlineKeyboardBuilder
@@ -106,6 +110,7 @@ def parse_post(path: Path) -> dict:
         "text": text,
         "images": images,
         "missing": missing,
+        "carousel": len(images) > 1 and meta.get("carousel", "").lower() in ("yes", "да", "1", "true"),
         "pin": meta.get("pin", "").lower() in ("yes", "да", "1", "true"),
         "hash": hashlib.md5(raw.encode("utf-8")).hexdigest(),
         "img_sig": "|".join(f"{p.name}:{p.stat().st_size}" for p in images + ([video] if video else [])),
@@ -179,6 +184,19 @@ def find_post(pid: str):
 
 
 # ───────────── отправка ─────────────
+def carousel(post: dict) -> InputRichMessage:
+    """Карусель Telegram (rich-сообщение): картинки листаются вбок, под ними текст поста."""
+    slides = "".join(f'<img src="tg://photo?id=p{n}"/>' for n in range(len(post["images"])))
+    text = "".join(f"<p>{line}</p>" for line in post["text"].splitlines() if line.strip())
+    return InputRichMessage(
+        html=f"<tg-slideshow>{slides}</tg-slideshow>{text}",
+        media=[
+            InputRichMessageMedia(id=f"p{n}", media=InputMediaPhoto(media=FSInputFile(i)))
+            for n, i in enumerate(post["images"])
+        ],
+    )
+
+
 async def send_post(bot: Bot, chat_id, post: dict, reply_markup=None) -> dict:
     """Отправляет пост. Возвращает {'ids': [...], 'kind': 'text'|'photo'|'album', 'text_id': id}."""
     text, imgs = post["text"], post["images"]
@@ -196,6 +214,13 @@ async def send_post(bot: Bot, chat_id, post: dict, reply_markup=None) -> dict:
     if not imgs:
         m = await bot.send_message(chat_id, text, reply_markup=reply_markup)
         return {"ids": [m.message_id], "kind": "text", "text_id": m.message_id}
+
+    if post.get("carousel"):
+        try:
+            m = await bot.send_rich_message(chat_id, rich_message=carousel(post), reply_markup=reply_markup)
+            return {"ids": [m.message_id], "kind": "carousel", "text_id": m.message_id}
+        except TelegramBadRequest as e:  # Telegram не принял карусель — пост всё равно выйдет, альбомом
+            logging.warning("Карусель не отправилась, шлю альбомом: %s", e)
 
     if len(imgs) == 1:
         photo = FSInputFile(imgs[0])
@@ -240,7 +265,7 @@ def edit_kb(post_id: str):
 def _notes(post: dict) -> str:
     n = ""
     if post["images"]:
-        n += f"\n🖼 Картинок: {len(post['images'])}"
+        n += f"\n🖼 Картинок: {len(post['images'])}" + (" · карусель" if post.get("carousel") else "")
     if post.get("video"):
         n += "\n🎬 Видео"
     if post["missing"]:
@@ -264,7 +289,7 @@ async def send_for_review(bot: Bot, post: dict, left: int = 0) -> None:
 async def send_edit_review(bot: Bot, post: dict, st: dict) -> None:
     admin = _cfg["admin_id"]
     warn = ""
-    if post["img_sig"] != st.get("img_sig", "") and st.get("kind") not in ("photo",):
+    if post["img_sig"] != st.get("img_sig", "") and st.get("kind") not in ("photo", "carousel"):
         warn = (
             "\n⚠️ Картинки изменились — в канале обновится только текст. "
             "Чтобы заменить картинки, удалите пост в канале и сбросьте его через /repost "
@@ -295,7 +320,9 @@ async def edit_published(post: dict, st: dict) -> None:
     publisher: Bot = _cfg["publisher"]
     channel = _cfg["channel"]
     kind, tid = st.get("kind", "text"), st.get("text_id") or st.get("ids", [None])[0]
-    if kind == "photo":
+    if kind == "carousel":
+        await publisher.edit_message_text(chat_id=channel, message_id=tid, rich_message=carousel(post))
+    elif kind == "photo":
         if post["img_sig"] != st.get("img_sig", "") and len(post["images"]) == 1:
             await publisher.edit_message_media(
                 InputMediaPhoto(media=FSInputFile(post["images"][0]), caption=post["text"]),

@@ -1,5 +1,6 @@
 time: 2027-01-11 19:00
-images: smm/harakter.jpg
+images: smm/grafik_1.jpg, smm/grafik_2.jpg, smm/grafik_3.jpg, smm/grafik_4.jpg, smm/grafik_5.jpg, smm/grafik_6.jpg
+carousel: yes
 ---
-<b>Верхний или нижний?</b>
-<b>Yuqoridagisi yoki pastdagisi?</b>
+<b>Одни цифры. Какой график ваш?</b>
+<b>Raqamlar bir xil. Qaysi grafik sizniki?</b>
