@@ -3,7 +3,7 @@
 
 Посты лежат в папке content/posts/ — по одному .txt файлу на пост:
 
-    time: 2026-10-26 10:00             ← когда опубликовать (время компьютера)
+    time: 2026-10-26 10:00             ← когда опубликовать (время Ташкента)
     images: media/foto1.jpg, portfolio/01_ar-deko.png   ← необязательно, до 10 картинок
     carousel: yes                      ← необязательно: картинки листаются вбок, а не сеткой
     button: Открыть | https://t.me/…   ← необязательно: кнопка-ссылка под постом (кроме альбома).
@@ -49,6 +49,8 @@ from aiogram.types import (
 )
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
+from slidelab.core.services.pipeline import LOCAL_TZ
+
 # Папки задаются в setup() из настроек (CONTENT_DIR): posts/, media/, portfolio/
 BASE_DIR = Path("content")
 POSTS_DIR = BASE_DIR / "posts"
@@ -67,6 +69,12 @@ STATUS_RU = {
     "rejected": "❌ отклонён",
     "error": "⚠️ ошибка",
 }
+
+
+def _now() -> datetime:
+    """Время Ташкента: на сервере часы по UTC, а time: в постах — местное."""
+    return datetime.now(LOCAL_TZ).replace(tzinfo=None)
+
 
 router = Router()
 _cfg: dict = {}  # admin_id, channel, publisher (Bot для канала)
@@ -337,7 +345,7 @@ async def publish(post: dict) -> dict:
         except Exception as e:
             logging.warning("Не удалось закрепить пост: %s", e)
     uname = str(channel).lstrip("@")
-    return {**res, "link": f"https://t.me/{uname}/{res['ids'][0]}", "published_at": f"{datetime.now():%Y-%m-%d %H:%M}"}
+    return {**res, "link": f"https://t.me/{uname}/{res['ids'][0]}", "published_at": f"{_now():%Y-%m-%d %H:%M}"}
 
 
 async def edit_published(post: dict, st: dict) -> None:
@@ -410,7 +418,7 @@ async def tick(bot: Bot) -> None:
             changed = True
             continue
 
-        if status == "scheduled" and datetime.now() >= post["when"]:
+        if status == "scheduled" and _now() >= post["when"]:
             try:
                 res = await publish(post)
                 state[pid] = _published_state(post, res)
@@ -427,7 +435,7 @@ async def tick(bot: Bot) -> None:
     # Очередь на одобрение: присылаем владельцу только ОДИН пост за раз (ближайший по времени).
     # Следующий придёт, когда ответите на текущий. Старые «review» без пометки q считаем очередью.
     posts = {path.stem: post for path, post, err in all_posts() if post and not err}
-    now = datetime.now()
+    now = _now()
     waiting = [pid for pid, st in state.items() if st.get("status") == "review" and st.get("q") and pid in posts]
     # Просроченный пост без ответа новые не держит; сами просроченные идут в конец очереди
     if not any(posts[pid]["when"] >= now for pid in waiting):
@@ -586,7 +594,7 @@ async def save_admin_photo(message: Message, bot: Bot):
         ext = Path(message.document.file_name or "img.jpg").suffix.lower() or ".jpg"
         if ext not in IMAGE_EXT:
             ext = ".jpg"
-    name = f"{datetime.now():%Y-%m-%d_%H%M%S}{ext}"
+    name = f"{_now():%Y-%m-%d_%H%M%S}{ext}"
     dest = MEDIA_DIR / name
     await bot.download(file_id, destination=dest)
     note = f"\n📝 Подпись: {message.caption}" if message.caption else ""
