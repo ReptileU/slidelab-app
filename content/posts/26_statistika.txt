@@ -1,10 +1,6 @@
 time: 2027-01-11 19:00
-images: smm/12_statistik.jpg
+images: smm/grafik_1.jpg, smm/grafik_2.jpg, smm/grafik_3.jpg, smm/grafik_4.jpg, smm/grafik_5.jpg, smm/grafik_6.jpg
+carousel: yes
 ---
-<b>График тоже может быть красивым</b>
-Башни, пробирки, арки, небоскрёбы: статистика в характере презентации. Сохраните как идею для своей.
-
-———
-
-<b>Grafik ham chiroyli bo‘lishi mumkin</b>
-Minoralar, probirkalar, arkalar, osmono‘par binolar: statistika taqdimot xarakterida. O‘zingiznikiga g‘oya sifatida saqlab qo‘ying.
+<b>Одни цифры. Какой график ваш?</b>
+<b>Raqamlar bir xil. Qaysi grafik sizniki?</b>

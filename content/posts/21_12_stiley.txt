@@ -1,10 +1,5 @@
 time: 2026-12-26 19:00
 video: smm/reel_12_stiley.mp4
 ---
-<b>Одна статистика — 12 стилей</b>
-Цифры те же, меняется только подача. Какой стиль ваш? Напишите номер от 1 до 12.
-
-———
-
-<b>Bitta statistika — 12 uslub</b>
-Raqamlar bir xil, faqat ko‘rinishi boshqa. Qaysi biri sizniki? 1 dan 12 gacha raqam yozing.
+<b>Какой ваш, от 1 до 12?</b>
+<b>Qaysi biri sizniki, 1 dan 12 gacha?</b>

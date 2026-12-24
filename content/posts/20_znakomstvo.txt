@@ -1,25 +1,8 @@
 time: 2026-12-24 12:00
-images: smm/12_oblozhek.jpg
+images: smm/znakomstvo.jpg
 pin: yes
 ---
-<b>SlideLab — презентации, которые не похожи друг на друга</b>
+<b>Тема ваша. Дизайн под неё.</b>
+<b>Mavzu sizdan. Dizayn bizdan.</b>
 
-Про космос — как планетарий. Про историю — как старый альбом. Про экономику — как первая полоса газеты. Дизайн рождается из вашей темы, а не из шаблона.
-
-Обложка бесплатно: сначала смотрите, потом решаете. Первая презентация — <b>9 900 сум</b> вместо <s>19 000</s>.
-
-Каникулы до 17 января, экзамены после 20-го. Если сделать сейчас, январь будет спокойным.
 @slidelab_order_bot
-
-———
-
-<b>SlideLab — bir-biriga o‘xshamaydigan taqdimotlar</b>
-
-Kosmos haqida — planetariydek. Tarix haqida — eski albomdek. Iqtisod haqida — gazetaning birinchi sahifasidek. Dizayn shablondan emas, mavzuingizdan tug‘iladi.
-
-Muqova bepul: avval ko‘rasiz, keyin qaror qilasiz. Birinchi taqdimot — <b>9 900 so‘m</b>, <s>19 000</s> o‘rniga.
-
-Ta’til 17-yanvargacha, imtihonlar 20-yanvardan keyin. Hozir tayyorlasangiz, yanvar tinch o‘tadi.
-@slidelab_order_bot
-
-<i>На картинке демо-работы студии · Rasmda studiyaning namunaviy ishlari</i>
