@@ -1,10 +1,5 @@
 time: 2027-01-07 19:00
 images: smm/oshibki_3.jpg
 ---
-<b>Приём на 10 секунд</b>
-Замените заголовок-тему на заголовок-вывод. Было «Высота башен», стало «Ташкентская башня выше Эйфелевой». Слушатель понял слайд ещё до того, как вы начали говорить.
-
-———
-
-<b>10 soniyalik usul</b>
-Mavzu-sarlavhani xulosa-sarlavhaga almashtiring. «Minoralar balandligi» emas, «Toshkent minorasi Eyfeldan baland». Siz gapirmasdan turib slayd tushunarli bo‘ladi.
+<b>Заголовок = вывод.</b> И слайд понятен сразу.
+<b>Sarlavha = xulosa.</b> Slayd darrov tushunarli.
