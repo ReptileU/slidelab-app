@@ -13,6 +13,7 @@ Telegram-бот + мини-приложение (React) для заказа пр
 | Цены, срочность, скидка первого заказа | `core/services/pricing.py` |
 | Заказ: создание, отмена, статусы, быстрая обложка | `core/services/orders.py` |
 | Оплата, чеки, Stars | `core/services/payments.py` |
+| Страница оплаты переводом `/pay/<токен>` (открывается в браузере; `PAY_SITE=0` — выключить) | `api/paypage_html.py` — вёрстка и тексты, `api/routes/paypage.py`, `core/services/paylink.py` — подписанная ссылка |
 | Пакеты презентаций | `core/services/packages.py` |
 | Баллы, кейсы, призы и шансы | `core/services/points.py` |
 | Пригласить друга, приветственный кейс | `core/services/referrals.py` |

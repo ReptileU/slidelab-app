@@ -25,7 +25,7 @@ from pydantic import BaseModel, Field
 from starlette.responses import Response
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from slidelab.api.routes import catalog, decks, gifts, me, orders, packages, pipeline, research, support
+from slidelab.api.routes import catalog, decks, gifts, me, orders, packages, paypage, pipeline, research, support
 from slidelab.config import Settings, get_settings
 from slidelab.core.db import make_engine, make_sessionmaker
 from slidelab.core.errors import DomainError, ForbiddenError, NotFoundError
@@ -165,6 +165,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     for module in (me, catalog, orders, packages, support, gifts, decks, research):
         app.include_router(module.router, prefix="/api")
+    app.include_router(paypage.router)  # страница оплаты /pay/… — открывается в браузере
     if settings.pipeline_key:  # облако: сессия Claude работает с заказами через HTTP, а не через папку
         app.include_router(pipeline.router)
         from slidelab.api import mcp_server

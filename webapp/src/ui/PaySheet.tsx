@@ -1,4 +1,4 @@
-import { Check, Copy, CreditCard, ImagePlus, Star, Zap } from "lucide-react";
+import { Check, ChevronRight, Copy, CreditCard, ImagePlus, Star, Zap } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 
 import { ApiError } from "../lib/api";
@@ -6,12 +6,39 @@ import { useCatalog, useT } from "../lib/app";
 import { money } from "../lib/i18n";
 import { copyText } from "../lib/clipboard";
 import { shrink } from "../lib/image";
-import { alert, haptic, openInvoice } from "../lib/tg";
+import { alert, haptic, openInvoice, openLink } from "../lib/tg";
 import type { Invoice } from "../lib/types";
 import { Button, Cell, Group, Sheet } from ".";
 
 
-/** Скриншот → JPEG до 1600 px: быстро отправляется и читается без потерь. */
+/** Способ оплаты: крупная плитка на всю ширину. main — чёрное стекло, основной способ. */
+function PayWay({
+  main,
+  icon,
+  title,
+  text,
+  disabled,
+  onClick,
+}: {
+  main?: boolean;
+  icon: ReactNode;
+  title: string;
+  text: string;
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button className={main ? "pay-way main" : "pay-way"} disabled={disabled} onClick={onClick}>
+      <i>{icon}</i>
+      <span>
+        <b>{title}</b>
+        <small>{text}</small>
+      </span>
+      <ChevronRight size={20} />
+    </button>
+  );
+}
+
 /**
  * Выбор способа оплаты. Звёзды — счёт Telegram, не выходя из приложения.
  * Перевод — тоже здесь: номера карт копируются касанием, скриншот оплаты уходит владельцу.
@@ -72,6 +99,10 @@ export function PaySheet({
           haptic.success();
           onPaid();
         }
+      } else if (invoice.url) {
+        // перевод: сумма, карты и чек — на странице сайта
+        onClose();
+        openLink(invoice.url);
       } else {
         setCard(invoice);
       }
@@ -123,43 +154,38 @@ export function PaySheet({
 
   return (
     <Sheet open={open} onClose={close} title={card ? t("pay_card") : title}>
-      <div className="center" style={{ marginBottom: 16 }}>
-        <div className="title1 tabular">
-          {money(amount)} {t("sum")}
-        </div>
+      <div className="pay-total">
+        <span>{t("pay_total")}</span>
+        <b className="tabular">
+          {money(amount)} <small>{t("sum")}</small>
+        </b>
       </div>
 
       {!card ? (
-        <Group icons>
+        <div className="pay-ways">
           {catalog.data?.click && (
-            <Cell
-              icon={<Zap />}
-              title={t("pay_click")}
-              subtitle={t("pay_click_x")}
-              chevron
+            <PayWay main icon={<Zap />} title={t("pay_click")} text={t("pay_click_x")} disabled={busy} onClick={() => pay("click")} />
+          )}
+          {(catalog.data?.card ?? true) && (
+            <PayWay
+              main={!catalog.data?.click}
+              icon={<CreditCard />}
+              title={t("pay_card")}
+              text={t(catalog.data?.pay_site ? "pay_card_site" : "pay_card_x")}
               disabled={busy}
-              onClick={() => pay("click")}
+              onClick={() => pay("card")}
             />
           )}
           {starsOn && (
-            <Cell
+            <PayWay
               icon={<Star fill="currentColor" />}
               title={t("pay_stars")}
-              subtitle={t("pay_stars_x", { stars })}
-              chevron
+              text={t("pay_stars_x", { stars })}
               disabled={busy}
               onClick={() => pay("stars")}
             />
           )}
-          <Cell
-            icon={<CreditCard />}
-            title={t("pay_card")}
-            subtitle={t("pay_card_x")}
-            chevron
-            disabled={busy}
-            onClick={() => pay("card")}
-          />
-        </Group>
+        </div>
       ) : (
         <>
           <div className="footnote secondary" style={{ margin: "0 4px 6px" }}>

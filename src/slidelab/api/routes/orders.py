@@ -42,6 +42,7 @@ from slidelab.core.models.order import REVISION_MAX
 from slidelab.core.schemas.order import OrderDraft, QuickCoverDraft
 from slidelab.core.services import pricing
 from slidelab.core.services.orders import OrderService
+from slidelab.core.services.paylink import PayTarget
 from slidelab.core.services.payments import PaymentService
 from slidelab.core.services.pipeline import Pipeline
 
@@ -320,7 +321,7 @@ async def invoice(
     user = viewer.user
     if body.provider == "card":
         if body.app:
-            return payments_flow.card_in_app(flows.n, order.price)
+            return payments_flow.card_in_app(flows.n, order.price, PayTarget(user.id, order_id=order.id))
         out = await payments_flow.card_in_chat(flows.n, user, order.price, order=order)
         await session.commit()
         return out

@@ -14,6 +14,7 @@ from slidelab.core.errors import DomainError, InvalidTransitionError
 from slidelab.core.i18n import money
 from slidelab.core.models import Order, Payment, User
 from slidelab.core.services.packages import Credit
+from slidelab.core.services.paylink import PayTarget, pay_url
 from slidelab.core.services.payments import invoice_amount
 from slidelab.telegram import keyboards as kb
 from slidelab.telegram import views
@@ -68,8 +69,11 @@ async def card_in_chat(
     return InvoiceOut(provider="card", amount=amount, currency="UZS")
 
 
-def card_in_app(notifier: Notifier, amount: int) -> InvoiceOut:
-    """Реквизиты — прямо в приложение: номера копируются там же, чек приходит на /receipt."""
+def card_in_app(notifier: Notifier, amount: int, target: PayTarget) -> InvoiceOut:
+    """Перевод из приложения: на сервере — ссылка на страницу оплаты, иначе реквизиты прямо в приложение."""
+    url = pay_url(target, notifier.settings)
+    if url:
+        return InvoiceOut(provider="card", url=url, amount=amount, currency="UZS")
     cards = notifier.settings.pay_cards
     if not cards:
         raise InvalidTransitionError("Перевод на карту сейчас недоступен — выберите другой способ")
@@ -102,10 +106,19 @@ def decode_image(raw: str) -> tuple[bytes, str]:
     return blob, ext
 
 
-async def receipt_to_staff(notifier: Notifier, user: User, payment: Payment, what: str, blob: bytes, ext: str) -> None:
+async def receipt_to_staff(
+    notifier: Notifier,
+    user: User,
+    payment: Payment,
+    what: str,
+    blob: bytes,
+    ext: str,
+    *,
+    source: str = "из приложения",
+) -> None:
     """Чек из приложения — владельцу, как чек из чата: подпись, скриншот и кнопки «Деньги пришли?»."""
     await notifier.staff(
-        f"🧾 <b>Чек из приложения: {what}</b> · {money(payment.amount)} сум\n"
+        f"🧾 <b>Чек {source}: {what}</b> · {money(payment.amount)} сум\n"
         f"{html.escape(views.client_name(user))} · ID: <code>{user.tg_id}</code>\n"
         "Проверьте поступление на карту 👇",
         user=user,

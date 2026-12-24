@@ -21,6 +21,7 @@ from slidelab.core.errors import NotFoundError
 from slidelab.core.i18n import t
 from slidelab.core.services import lucky, points
 from slidelab.core.services.lucky import LuckyService
+from slidelab.core.services.paylink import PayTarget
 from slidelab.core.services.payments import PaymentService
 from slidelab.core.services.points import PointsService
 
@@ -98,7 +99,8 @@ async def invoice(
     quote = await payments.plan_quote(plan, credit_id, user.id)
     if body.provider == "card":
         if body.app:
-            return payments_flow.card_in_app(flows.n, quote.amount)
+            target = PayTarget(user.id, plan=plan, credit_id=credit_id, gift=body.gift)
+            return payments_flow.card_in_app(flows.n, quote.amount, target)
         await flows.plan_payment(user, plan, credit_id or 0, as_gift=body.gift)
         await session.commit()
         return InvoiceOut(provider="card", amount=quote.amount, currency="UZS")

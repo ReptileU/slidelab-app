@@ -118,6 +118,10 @@ export interface Catalog {
   bot_username: string;
   channel_username: string;
   stars: boolean;
+  /** Карты для перевода заданы */
+  card?: boolean;
+  /** Перевод — на странице сайта, в браузере */
+  pay_site?: boolean;
   click?: boolean;
 }
 

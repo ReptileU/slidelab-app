@@ -97,6 +97,9 @@ class Settings(BaseSettings):
     pay_payme: str = ""
     pay_zoomrad: str = ""
     pay_name: str = ""
+    # Перевод на карту — на отдельной странице сайта /pay/… (только на сервере: нужен WEBHOOK_URL).
+    # PAY_SITE=0 — как раньше: номера карт прямо в приложении и в чате
+    pay_site: bool = True
     stars: bool = True  # оплата звёздами Telegram
     # Токен CLICK из @BotFather → Payments. Пусто — кнопки «Click» в приложении нет
     click_provider_token: SecretStr | None = None
