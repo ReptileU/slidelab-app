@@ -10,17 +10,17 @@ import { Button, Group, Sheet, Skeleton, TextArea } from "./index";
 type PdfDoc = { numPages: number; getPage(n: number): Promise<PdfPage> };
 type PdfPage = {
   getViewport(o: { scale: number }): { width: number; height: number };
-  render(o: { canvasContext: CanvasRenderingContext2D; viewport: unknown }): { promise: Promise<void> };
+  render(o: { canvas: HTMLCanvasElement; viewport: unknown }): { promise: Promise<void> };
 };
 
 const RENDER_WIDTH = 1280; // px — чётко на телефоне и достаточно для снимков с метками
 
 async function loadPdf(data: ArrayBuffer): Promise<PdfDoc> {
   // pdf.js тяжёлый — грузим только когда клиент открыл готовую презентацию
-  const pdfjs = await import("pdfjs-dist/legacy/build/pdf");
-  const worker = await import("pdfjs-dist/legacy/build/pdf.worker.min.js?url");
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const worker = await import("pdfjs-dist/legacy/build/pdf.worker.min.mjs?url");
   pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
-  return (await pdfjs.getDocument({ data, isEvalSupported: false }).promise) as unknown as PdfDoc;
+  return (await pdfjs.getDocument({ data }).promise) as unknown as PdfDoc;
 }
 
 async function renderPage(doc: PdfDoc, n: number): Promise<{ url: string; ratio: number }> {
@@ -30,9 +30,7 @@ async function renderPage(doc: PdfDoc, n: number): Promise<{ url: string; ratio:
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(viewport.width);
   canvas.height = Math.round(viewport.height);
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("canvas");
-  await page.render({ canvasContext: ctx, viewport }).promise;
+  await page.render({ canvas, viewport }).promise;
   return { url: canvas.toDataURL("image/jpeg", 0.86), ratio: canvas.height / canvas.width };
 }
 

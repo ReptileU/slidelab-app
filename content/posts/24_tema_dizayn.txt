@@ -1,0 +1,12 @@
+time: 2027-01-04 19:00
+video: smm/reel_tema_dizayn.mp4
+---
+<b>Пишете тему — получаете дизайн</b>
+Напишите в комментариях или боту свою тему. Обложку сделаем бесплатно.
+@slidelab_order_bot
+
+———
+
+<b>Mavzuni yozasiz — dizayn olasiz</b>
+Mavzuingizni izohda yoki botga yozing. Muqovani bepul qilamiz.
+@slidelab_order_bot

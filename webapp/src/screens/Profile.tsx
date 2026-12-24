@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleHelp, Coins, FileText, Globe, Megaphone, MessageCircle, Palette, Star, SunMoon, UserPlus } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 import { api, ApiError } from "../lib/api";
 import { useCatalog, useLang, useMe, useOrders, useT } from "../lib/app";

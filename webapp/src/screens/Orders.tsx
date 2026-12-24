@@ -1,6 +1,6 @@
 import { Plus, Presentation } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 import { api } from "../lib/api";
 import { useLang, useOrders, useT } from "../lib/app";
@@ -49,9 +49,13 @@ export function Orders() {
                   <Cell
                     key={o.id}
                     leading={<Thumb order={o} />}
-                    title={<span className="ellipsis" style={{ display: "block" }}>{o.topic}</span>}
-                    subtitle={`#${o.id} · ${formatDate(o.created_at, lang)}`}
-                    accessory={<span className={`badge ${STATUS_BADGE[o.status]}`}>{t(statusKey(o.status))}</span>}
+                    title={<span className="order-topic">{o.topic}</span>}
+                    subtitle={
+                      <span className="order-meta">
+                        <span className={`badge ${STATUS_BADGE[o.status]}`}>{t(statusKey(o.status))}</span>
+                        <span>{`#${o.id} · ${formatDate(o.created_at, lang)}`}</span>
+                      </span>
+                    }
                     chevron
                     onClick={() => nav(`/orders/${o.id}`)}
                   />

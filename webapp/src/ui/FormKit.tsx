@@ -84,20 +84,6 @@ export function DesignPicker({
             {t("dp_topic_t")} <i className="dopt-badge">{t("dp_topic_badge")}</i>
           </b>
           <span>{t("dp_topic_s")}</span>
-          <span className="dopt-examples" aria-hidden>
-            <span className="dx aral">
-              <i />
-              {t("dp_ex1")}
-            </span>
-            <span className="dx gta">
-              <i />
-              {t("dp_ex2")}
-            </span>
-            <span className="dx bank">
-              <i />
-              {t("dp_ex3")}
-            </span>
-          </span>
         </span>
         <span className="dopt-dot">{mode === "topic" && <Check size={14} strokeWidth={3} />}</span>
       </button>

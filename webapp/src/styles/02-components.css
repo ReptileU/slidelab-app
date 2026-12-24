@@ -58,7 +58,7 @@
   color: var(--label);
   padding: 0 0 12px;
 }
-.section-header button { color: var(--accent); font-size: 15px; text-transform: none; }
+.section-header button { padding: 8px 10px; margin: -8px -10px; min-height: 36px; color: var(--accent); font-size: 15px; text-transform: none; }
 .section-footer { padding: 7px 16px 0; font-size: 13px; line-height: 18px; color: var(--secondary); }
 
 .group {
@@ -109,6 +109,8 @@ button.cell:active { background: var(--fill); transition-duration: 0s; }
 .cell-title { font-size: 17px; line-height: 22px; }
 .cell-subtitle { font-size: 13px; line-height: 18px; color: var(--secondary); margin-top: 1px; }
 .cell-value { color: var(--secondary); font-size: 17px; white-space: nowrap; flex: 0 4 auto; min-width: 0; margin-left: 8px; overflow: hidden; text-overflow: ellipsis; }
+/* сумма доплаты видна всегда целиком — сжимается подпись слева, а не деньги */
+.cell-value:has(.cost-tag) { flex-shrink: 0; overflow: visible; }
 .cell-chevron { color: var(--tertiary); flex: 0 0 auto; width: 14px; height: 14px; }
 .cell-check { color: var(--accent); width: 20px; height: 20px; flex: 0 0 auto; animation: pop 0.4s var(--spring); }
 .cell.disabled { opacity: 0.4; pointer-events: none; }

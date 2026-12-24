@@ -1,5 +1,5 @@
 # Облако (Render и т.п.): бот + API + Mini App одним процессом. См. src/slidelab/cloud.py
-FROM node:20-slim AS webapp
+FROM node:24-slim AS webapp
 WORKDIR /w
 COPY webapp/package.json webapp/package-lock.json ./
 RUN npm ci --no-audit --no-fund

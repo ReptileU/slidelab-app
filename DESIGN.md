@@ -41,8 +41,10 @@
 - Цель нажатия не меньше 44×44px. Главное действие — внизу (MainButton Telegram или своя кнопка в том же стиле).
 
 ## Компоненты (webapp/src/ui/)
-- Group / TextInput / TextArea / Segmented — ui/index.tsx; анкета — FormBlock и DesignPicker (ui/FormKit.tsx):
-  пронумерованный блок, заголовок + одна строка «зачем это».
+- Group / TextInput / TextArea / Segmented — ui/index.tsx.
+- Анкета (screens/NewOrder.tsx): один вопрос — один экран, крупные карточки Tile, выбор сам листает дальше, необязательное
+  пропускается; сверху живая обложка SlidePreview. Новый вопрос — новый шаг в STEPS, а не ещё один блок на экране.
+- Короткая форма обложки — FormBlock и DesignPicker (ui/FormKit.tsx): пронумерованный блок, заголовок + одна строка.
 - Награды: CaseArt / CaseSheet (ui/PointsCase.tsx), выпадение — ui/LuckyPack.tsx, карты пакетов — ui/PackCard.tsx,
   скидки — ui/Discount.tsx. Здесь допустимы цвета редкости и золото/серебро, но остальной экран остаётся монохромным.
 - Тексты — только через t("ключ") из lib/i18n/ (ru, uz, en); узбекский — латиница с o‘ и g‘.

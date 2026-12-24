@@ -4,7 +4,6 @@ import * as form from "./form";
 import * as order from "./order";
 import * as rewards from "./rewards";
 import * as wallet from "./wallet";
-import * as builder from "./builder";
 import * as common from "./common";
 
 // Тексты разложены по разделам приложения (form, order, rewards, wallet, common) — правка одного раздела не трогает остальные.
@@ -13,7 +12,6 @@ const ru = {
   ...order.ru,
   ...rewards.ru,
   ...wallet.ru,
-  ...builder.ru,
   ...common.ru,
 } as const;
 
@@ -25,7 +23,6 @@ const uz: Dict = {
   ...order.uz,
   ...rewards.uz,
   ...wallet.uz,
-  ...builder.uz,
   ...common.uz,
 };
 const en: Dict = {
@@ -33,7 +30,6 @@ const en: Dict = {
   ...order.en,
   ...rewards.en,
   ...wallet.en,
-  ...builder.en,
   ...common.en,
 };
 
@@ -63,10 +59,13 @@ export function money(n: number): string {
   return n.toLocaleString("ru-RU").replace(/\s/g, " ");
 }
 
+// Во многих телефонах нет узбекских названий месяцев — вместо «22-dekabr» они показывают «M12 22»
+const UZ_MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+
 export function formatDate(iso: string, lang: Lang): string {
-  const locale =
-    lang === "en" ? "en-GB" : lang === "uz" ? "uz-Latn-UZ" : "ru-RU";
-  return new Date(iso).toLocaleDateString(locale, {
+  const date = new Date(iso);
+  if (lang === "uz") return `${date.getDate()}-${UZ_MONTHS[date.getMonth()]}`;
+  return date.toLocaleDateString(lang === "en" ? "en-GB" : "ru-RU", {
     day: "numeric",
     month: "long",
   });

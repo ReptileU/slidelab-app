@@ -1,6 +1,7 @@
 /* пригласить друга */
 /* ---------- пригласить друга ---------- */
-.inv-hero{text-align:center;margin:4px 0 18px}
+/* лучи сундуков шире экрана: обрезаем по краям, чтобы страница не ездила вбок */
+.inv-hero{text-align:center;margin:4px -16px 18px;padding:0 16px;overflow-x:clip}
 .inv-chests{display:flex;justify-content:center;align-items:flex-end;margin-bottom:-6px}
 .inv-chests .chest:nth-child(1){margin-right:-26px;transform:rotate(-8deg)}
 .inv-chests .chest:nth-child(3){margin-left:-26px;transform:rotate(8deg)}
@@ -27,6 +28,7 @@
 .inv-track span{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#3a3a3c;box-shadow:0 0 0 2px rgba(243,205,99,.4)}
 .inv-track span.on{background:#f3cd63}
 .inv-track em{position:absolute;top:20px;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:12px;font-weight:800;opacity:.75}
+.inv-track span:last-child em{left:auto;right:-12px;transform:none}
 .inv-next{margin:0 0 14px;font-size:14px;font-weight:600}
 .inv-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .inv-stats div{border-radius:14px;padding:10px 12px;background:rgba(120,120,128,.12);display:flex;flex-direction:column}

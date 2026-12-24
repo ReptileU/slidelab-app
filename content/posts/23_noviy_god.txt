@@ -1,0 +1,10 @@
+time: 2026-12-31 13:00
+images: smm/cover_kosmos.jpg
+---
+<b>С наступающим!</b>
+Пусть в 2027 у вас будут лёгкие темы, добрые преподаватели и работающий проектор.
+
+———
+
+<b>Yangi yilingiz bilan!</b>
+2027-yilda mavzular yengil, domlalar mehribon, proyektor esa ishlaydigan bo‘lsin.

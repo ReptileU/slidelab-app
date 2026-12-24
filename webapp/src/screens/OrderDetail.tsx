@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, DoorOpen, Star, Ticket } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 
 import { api, ApiError } from "../lib/api";
 import { useLang, useMe, useOrder, useT } from "../lib/app";
@@ -40,6 +40,7 @@ function OrderView({ order }: { order: Order }) {
   const { lang } = useLang();
   const qc = useQueryClient();
   const [cover, setCover] = useState<string | null>(null);
+  const [coverFailed, setCoverFailed] = useState(false); // файла нет — не показываем вечную серую заглушку
   // «Сразу всю презентацию»: после заказа приходим сюда с ?pay=1 — окно оплаты открыто сразу
   const [params, setParams] = useSearchParams();
   const payNow = !!order.skip_cover && order.status === "new" && !order.is_paid && order.price > 0;
@@ -54,7 +55,14 @@ function OrderView({ order }: { order: Order }) {
   useEffect(() => {
     if (!order.has_cover) return;
     let url: string | null = null;
-    api.coverUrl(order.id).then((u) => setCover((url = u)), () => setCover(null));
+    setCoverFailed(false);
+    api.coverUrl(order.id).then(
+      (u) => setCover((url = u)),
+      () => {
+        setCover(null);
+        setCoverFailed(true);
+      },
+    );
     return () => {
       if (url) URL.revokeObjectURL(url);
     };
@@ -254,9 +262,13 @@ function OrderView({ order }: { order: Order }) {
         </Section>
       )}
 
-      {order.has_cover && !order.has_deck && (
+      {order.has_cover && !order.has_deck && !(coverFailed && order.status !== "cover") && (
         <Section title={t("cover_t")}>
-          {cover ? <Img src={cover} alt="" className="cover-img" loading="eager" /> : <Skeleton height={190} />}
+          {cover ? (
+            <Img src={cover} alt="" className="cover-img" loading="eager" />
+          ) : (
+            !coverFailed && <Skeleton height={190} />
+          )}
           {order.status === "cover" && (
             <div className="mt-8">
               <Button kind="plain" onClick={() => setSheet("redo")}>

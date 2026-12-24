@@ -112,7 +112,9 @@ class Pipeline:
 
     # --- задание ---
 
-    def write_brief(self, order: Order, client_name: str, style_name: str | None = None) -> None:
+    def write_brief(
+        self, order: Order, client_name: str, style_name: str | None = None, style_key: str | None = None
+    ) -> None:
         comment = order.comment or ""
         if order.skip_cover:
             comment = (
@@ -136,6 +138,8 @@ class Pipeline:
             "deadline": f"📅 Нужна к {due_tashkent(order.due_at)}" if order.due_at else DEADLINE_RU[order.deadline],
             "presentation_lang": order.pres_lang.value,
             "design": "свой шаблон клиента" if order.design is Design.OWN else "дизайн делаем мы по теме",
+            # ключ готового стиля — паспорт в render/styles.json; пусто — стиль выводим из темы
+            "style": style_key or "",
             "template_link": order.template_url or "",
             "need_text": order.extra_text,
             "need_notes": order.extra_notes,

@@ -1,12 +1,11 @@
-"""Методы Bot API 10.4 для виджетов — пока их нет в aiogram."""
+"""Лимиты карточек-виджетов и запрос из карточки в удобном виде (сами методы — в aiogram)."""
 
 from __future__ import annotations
 
 import zlib
-from typing import Any
+from dataclasses import dataclass
 
-from aiogram.methods import TelegramMethod
-from aiogram.types import InlineKeyboardMarkup, Message, TelegramObject, User
+from aiogram.types import SharedWidgetQuery, User, WidgetQuery
 
 HTML_MAX = 32768  # байт UTF-8
 HTML_ZLIB_MAX = 4096  # байт после zlib -9
@@ -31,58 +30,19 @@ def check_data(data: str) -> str:
     return data
 
 
-class SendWidget(TelegramMethod[Message]):
-    __returning__ = Message
-    __api_method__ = "sendWidget"
-
-    chat_id: int
-    html: str
-    caption: str | None = None
-    parse_mode: str | None = None
-    width: int | None = None
-    height: int | None = None
-    chat_data: str | None = None
-    public_data: str | None = None
-    allow_queries: bool | None = None
-    reply_markup: InlineKeyboardMarkup | None = None
-
-
-class AnswerWidgetQuery(TelegramMethod[bool]):
-    __returning__ = bool
-    __api_method__ = "answerWidgetQuery"
-
-    widget_query_id: str
-    data: str | None = None
-
-
-class EditMessageWidgetData(TelegramMethod[Any]):
-    """Возвращает Message или True — нам результат не нужен."""
-
-    __returning__ = Any
-    __api_method__ = "editMessageWidgetData"
-
-    chat_id: int
-    message_id: int
-    chat_data: str | None = None
-    public_data: str | None = None
-
-
-class WidgetQuery(TelegramObject):
-    """Запрос из виджета: TelegramWidget.request(data) → бот."""
+@dataclass(frozen=True)
+class CardQuery:
+    """Запрос из карточки: TelegramWidget.request(data) → бот."""
 
     id: str
     data: str
-    from_user: User | None = None
-    chat_id: int | None = None
-    message_id: int | None = None
+    user: User
+    chat_id: int
+    message_id: int | None
 
     @classmethod
-    def parse(cls, raw: dict[str, Any]) -> WidgetQuery:
-        chat = raw.get("chat") or {}
-        return cls(
-            id=str(raw["id"]),
-            data=str(raw.get("data", "")),
-            from_user=User.model_validate(raw["from"]) if raw.get("from") else None,
-            chat_id=chat.get("id"),
-            message_id=raw.get("message_id"),
-        )
+    def of(cls, q: WidgetQuery | SharedWidgetQuery) -> CardQuery:
+        # Карточки работают только в личных чатах, поэтому без chat номер чата — это номер клиента
+        chat = q.chat if isinstance(q, WidgetQuery) else None
+        message_id = q.message_id if isinstance(q, WidgetQuery) else None
+        return cls(q.id, q.data, q.from_user, chat.id if chat else q.from_user.id, message_id)

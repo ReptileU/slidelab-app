@@ -35,7 +35,8 @@ INSTRUCTIONS = """Заказы студии SlideLab (Telegram-бот). Кажд
 status.json (stage: cover_todo / deck_todo / edit_todo — нужна работа; *_review — у владельца на проверке;
 cover_sent / cover_ok — у клиента; done — готово), notes.md (правки: последние записи главные),
 files/ (материалы клиента), edits/ (скриншоты к правкам), work.json (твой рабочий файл),
-review/ (результат на проверку). Порядок: list_orders → get_order → claim_order → работа →
+review/ (результат на проверку). Порядок: list_orders → get_order → claim_order →
+recent_designs (чем новый дизайн должен отличаться) → работа →
 файлы результата: upload_link + curl (большие) или put_review_file (маленькие) →
 submit_result (или report_failure). Клиентам бот отправляет сам после проверки владельцем."""
 
@@ -150,6 +151,21 @@ def build(settings: Settings) -> MCPServer:
         }
 
     @server.tool(
+        description="Отпечатки дизайна последних заказов (палитра, шрифт, облик, порядок макетов) — новая презентация "
+        "должна от них отличаться. Сохрани ответ в recent.json и передай в build.py --history. exclude_order — номер "
+        "заказа, который делаешь сейчас."
+    )
+    def recent_designs(exclude_order: int = 0, limit: int = 12) -> list[dict[str, Any]]:
+        out = []
+        for d in reversed(orders.all()):
+            design = (_json(d / "work.json") or {}).get("design")
+            if int(d.name) != exclude_order and isinstance(design, dict):
+                out.append({"id": int(d.name), "design": design})
+            if len(out) >= max(1, min(limit, 30)):
+                break
+        return out
+
+    @server.tool(
         description="Прочитать файл заказа (путь из get_order, например files/лекция.pdf). Текст "
         "(json, md, txt) — как есть; остальное — base64 с mime (до 8 МБ)."
     )
@@ -176,7 +192,7 @@ def build(settings: Settings) -> MCPServer:
         return {"ok": True, "started": started}
 
     @server.tool(
-        description="Сохранить рабочий файл work.json (canva_design_id, использованные фото и т.п.) — "
+        description="Сохранить рабочий файл work.json (deck, images, design — отпечаток из out/design.json) — "
         "чтобы следующий этап продолжал тот же дизайн."
     )
     def save_work(order_id: int, work: dict[str, Any]) -> dict[str, Any]:

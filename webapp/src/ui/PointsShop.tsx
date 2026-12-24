@@ -1,5 +1,5 @@
 import { Coins, Lock, UserPlus } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 import { useLang, useT } from "../lib/app";
 import { formatDate } from "../lib/i18n";
