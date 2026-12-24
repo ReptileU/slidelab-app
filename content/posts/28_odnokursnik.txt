@@ -1,0 +1,6 @@
+time: 2027-01-18 12:00
+images: smm/drug.jpg
+button: Пригласить · Taklif qilish | https://t.me/slidelab_order_bot?startapp=invite
+---
+<b>Кому первому отправите?</b>
+<b>Birinchi kimga yuborasiz?</b>

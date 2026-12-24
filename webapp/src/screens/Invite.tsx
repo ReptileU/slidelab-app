@@ -13,7 +13,7 @@ import { BackButton } from "../ui/TelegramButtons";
 
 /**
  * Пригласить друга: другу — вдвое больше баллов за первую покупку (сразу бронзовый кейс),
- * пригласившему — баллы, когда друг заплатит, и бонусы за 3 и 10 оплативших друзей.
+ * обоим — баллы за бесплатную обложку друга; пригласившему — баллы, когда друг заплатит, и бонусы за 3 и 10 оплативших друзей.
  */
 export function Invite() {
   const t = useT();
@@ -56,7 +56,8 @@ export function Invite() {
 
   return (
     <div className="page no-tabbar">
-      <BackButton onClick={() => nav(-1)} />
+      {/* из канала сюда попадают сразу — возвращаться некуда, ведём на главную */}
+      <BackButton onClick={() => (window.history.state?.idx > 0 ? nav(-1) : nav("/", { replace: true }))} />
 
       <div className="inv-hero">
         <div className="inv-chests" aria-hidden>
@@ -86,6 +87,8 @@ export function Invite() {
               <span>{t("ref_friend_s")}</span>
             </div>
           </div>
+
+          {d.cover_points > 0 && <p className="inv-cover">{t("ref_cover_s", { n: d.cover_points })}</p>}
 
           {d.milestones.some((m) => m.prize === "coupon") && (
             <div className="inv-free">
@@ -155,10 +158,12 @@ export function Invite() {
                       <span>
                         {f.paid_at
                           ? t("ref_row_paid", { date: formatDate(f.paid_at, lang) })
-                          : t("ref_row_wait", { date: formatDate(f.joined_at, lang) })}
+                          : f.cover_at
+                            ? t("ref_row_cover", { date: formatDate(f.cover_at, lang) })
+                            : t("ref_row_wait", { date: formatDate(f.joined_at, lang) })}
                       </span>
                     </div>
-                    {f.paid_at ? (
+                    {f.points > 0 ? (
                       <span className="inv-pts tabular">
                         <Check size={14} /> +{f.points}
                       </span>

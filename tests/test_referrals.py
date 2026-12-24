@@ -141,3 +141,35 @@ async def test_welcome_case_once(session: AsyncSession, clock: FakeClock, make_u
 def test_welcome_odds() -> None:
     assert sum(p.weight for p in points.WELCOME.prizes) == 1000
     assert points.WELCOME.price == 0 and "welcome" not in points.BOXES
+
+
+async def test_cover_points_for_both_once(
+    session: AsyncSession, clock: FakeClock, make_user: Callable[..., Any], payments: PaymentService
+) -> None:
+    service = ReferralService(session, clock)
+    assert await service.on_cover(await make_user()) is None  # пришёл сам
+    inviter = await make_user()
+    friend = await invite(session, clock, make_user, inviter)
+    reward = await service.on_cover(friend)
+    assert reward is not None and inviter.points == friend.points == referrals.COVER_POINTS
+    assert await service.on_cover(friend) is None  # вторая обложка — ничего
+    await pay_order(payments, friend.id)
+    assert inviter.points == referrals.COVER_POINTS + referrals.INVITER_POINTS
+    summary = await service.summary(inviter)
+    assert (summary.earned, summary.friends[0].points) == (inviter.points, inviter.points)
+
+
+async def test_cover_points_monthly_limit(
+    session: AsyncSession, clock: FakeClock, make_user: Callable[..., Any]
+) -> None:
+    service = ReferralService(session, clock)
+    inviter = await make_user()
+    for _ in range(referrals.COVER_LIMIT):
+        await service.on_cover(await invite(session, clock, make_user, inviter))
+    full = referrals.COVER_LIMIT * referrals.COVER_POINTS
+    extra = await service.on_cover(await invite(session, clock, make_user, inviter))
+    assert extra is not None and (extra.inviter_points, extra.friend_points) == (0, referrals.COVER_POINTS)
+    assert inviter.points == full
+    clock.advance(days=31)
+    await service.on_cover(await invite(session, clock, make_user, inviter))
+    assert inviter.points == full + referrals.COVER_POINTS
