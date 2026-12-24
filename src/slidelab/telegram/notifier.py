@@ -22,6 +22,7 @@ from slidelab.core.i18n import money, t
 from slidelab.core.models import Order, ShowcaseStyle, User
 from slidelab.core.models.base import utcnow
 from slidelab.core.services.packages import Credit
+from slidelab.core.services.paylink import PayTarget, pay_url
 from slidelab.core.services.payments import PaymentService
 from slidelab.core.services.pricing import to_stars
 from slidelab.telegram import keyboards as kb
@@ -182,7 +183,18 @@ class Notifier:
             stars_url = await self._stars_link(user, kind, ref, credit)
 
         cards = self.settings.pay_cards
-        if cards:
+        site_url = pay_url(
+            PayTarget(
+                user.id,
+                order_id=order.id if order is not None else None,
+                plan=plan,
+                credit_id=credit.order_id if credit else None,
+            ),
+            self.settings,
+        )
+        if site_url:
+            body = t(lang, "pay_site") + (t(lang, "pay_stars_too") if stars else "")
+        elif cards:
             card_lines = "\n".join(f"{label}  <code>{html.escape(num)}</code>" for label, num in cards)
             name = t(lang, "pay_name", name=html.escape(self.settings.pay_name)) if self.settings.pay_name else ""
             body = t(lang, "pay_cards", cards=card_lines, name=name) + (t(lang, "pay_stars_too") if stars else "")
@@ -196,6 +208,7 @@ class Notifier:
             ref=ref,
             cards=bool(cards),
             credit=credit.order_id if credit else 0,
+            site_url=site_url,
         )
         return head + body, markup
 
@@ -211,7 +224,8 @@ class Notifier:
     ) -> None:
         if amount <= 0:
             return
-        card_ok = self.settings.pay_cards and not self.settings.legacy_webapp
+        site = pay_url(PayTarget(user.id), self.settings) is not None  # перевод — на странице сайта
+        card_ok = self.settings.pay_cards and not self.settings.legacy_webapp and not site
         if card_ok and await self._pay_card(user, amount=amount, order=order, plan=plan, credit=credit, early=early):
             return
         text, markup = await self.pay_block(user, amount=amount, order=order, plan=plan, credit=credit, early=early)

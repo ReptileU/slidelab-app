@@ -13,6 +13,7 @@ Telegram-бот + мини-приложение (React) для заказа пр
 | Цены, срочность, скидка первого заказа | `core/services/pricing.py` |
 | Заказ: создание, отмена, статусы, быстрая обложка | `core/services/orders.py` |
 | Оплата, чеки, Stars | `core/services/payments.py` |
+| Страница оплаты переводом `/pay/<токен>` (открывается в браузере; `PAY_SITE=0` — выключить) | `api/paypage_html.py` — вёрстка и тексты, `api/routes/paypage.py`, `core/services/paylink.py` — подписанная ссылка |
 | Пакеты презентаций | `core/services/packages.py` |
 | Баллы, кейсы, призы и шансы | `core/services/points.py` |
 | Пригласить друга, приветственный кейс | `core/services/referrals.py` |
@@ -54,9 +55,11 @@ uv run alembic revision -m "..."       # новая миграция (render_as_
 ```
 
 ## Ветки и выкладка
-- `main` — основная ветка. Основной бот на компьютере владельца обновляется из неё (`update_bot.bat`, перед обновлением создаётся резервная копия `backup_<дата>`). Все правки сначала идут сюда.
+- `main` — основная ветка, все правки сначала идут сюда.
+- Основной бот @slidelab_order_bot с 24.12.2026 работает на Render (https://slidelab.onrender.com), бот на компьютере владельца остановлен
+  (`stop_bot.bat`). `update_bot.bat` и `restart_bot.bat` запускать не нужно: они снимут webhook и заберут бота у сервера.
 - Движок презентаций и задача-дизайнер берут код из `main`, а не из `cloud`.
-- `cloud` — ветка тестового бота на Render (`render.yaml`). С 07.12.2026 совпадает с `main`. После коммита в main обновлять так: `git checkout cloud && git merge --no-edit main` → если `alembic heads` показывает две головы, сделать merge-ревизию → тесты → `git push origin cloud` → вернуться в main.
+- `cloud` — ветка, из которой Render сам выкладывает основного бота (`render.yaml`): push сюда = выкладка клиентам. После коммита в main обновлять так: `git checkout cloud && git merge --no-edit main` → если `alembic heads` показывает две головы, сделать merge-ревизию → тесты → `git push origin cloud` → вернуться в main.
 
 ## Инструменты для интерфейса (навыки в `.claude/skills/`, подхватываются сами)
 - `DESIGN.md` в корне — дизайн-система мини-приложения: цвета, шрифт, радиусы, раскладка. Читать перед правкой интерфейса.

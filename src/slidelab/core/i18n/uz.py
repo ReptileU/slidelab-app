@@ -193,6 +193,8 @@ TEXTS: dict[str, str] = {
     "pay_credit": "\n<i>#{id} buyurtma hisobga olindi: −{amount} so‘m.</i>",
     "pay_early": "\n\n<i>Muqova bepul. Hozir yoki muqovani ko‘rgach to‘lashingiz mumkin.</i>",
     "pay_cards": "\n\nKartaga o‘tkazing — raqamni bosing, nusxa olinadi:\n{cards}{name}\n\nSo‘ng «To‘ladim» ni bosing va chek yuboring.",
+    "pay_site": "\n\nKarta orqali — to‘lov sahifasida: summa, karta raqami va chek uchun joy bor.",
+    "btn_pay_site": "Karta orqali to‘lash",
     "pay_name": "\nQabul qiluvchi: {name}",
     "pay_stars_only": "\n\nTelegram yulduzlari bilan to‘lov — bitta tugma, darhol tasdiqlanadi.",
     "pay_stars_too": "\n\nYoki Telegram yulduzlari bilan — darhol tasdiqlanadi.",

@@ -292,6 +292,14 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
       document.body.style.overflow = prev;
     };
   }, [open]);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  useEffect(() => {
+    if (!open) return;
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && closeRef.current();
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [open]);
   if (!open) return null;
   return createPortal(
     <>
@@ -301,7 +309,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
         {title && (
           <div className="sheet-head">
             <h2 className="title3">{title}</h2>
-            <button className="btn btn-gray btn-small" style={{ width: 30, height: 30, padding: 0 }} onClick={onClose} aria-label="close">
+            <button className="sheet-x" onClick={onClose} aria-label="close">
               <X size={16} strokeWidth={2.5} />
             </button>
           </div>

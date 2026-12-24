@@ -12,6 +12,8 @@
 | Чтобы сервис не засыпал | cron-job.org: каждые 10 минут открывает `https://<сервис>.onrender.com/api/health` |
 | Сессия Claude «делать заказы» | берёт заказы и сдаёт работу через `https://<сервис>.onrender.com/pipeline/…` с ключом `PIPELINE_KEY` |
 
+> 24.12.2026 сюда переехал основной бот @slidelab_order_bot. На компьютере он остановлен через `stop_bot.bat`.
+
 ## Запуск
 
 1. Render → New → Blueprint → репозиторий `ReptileU/slidelab-app`, ветка `cloud`.
