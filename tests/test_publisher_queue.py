@@ -61,3 +61,32 @@ async def test_carousel(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None
     monkeypatch.setattr(type(bot), "send_rich_message", refuse)
     monkeypatch.setattr(type(bot), "send_media_group", AsyncMock(return_value=[SimpleNamespace(message_id=7)]))
     assert (await publisher.send_post(bot, 1, post))["kind"] == "album"  # карусель не приняли — обычный альбом
+
+
+async def test_button_goes_to_channel_and_survives_edit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    bot, tg = make_bot()
+    monkeypatch.setattr(publisher, "POSTS_DIR", tmp_path)
+    monkeypatch.setattr(publisher, "STATE_FILE", tmp_path / "state.json")
+    monkeypatch.setattr(publisher, "_cfg", {"admin_id": 1, "channel": "-100", "publisher": bot})
+    path = tmp_path / "p.txt"
+    head = "time: 2026-01-01 10:00\nbutton: Открыть | https://t.me/x?startapp=a\npin: yes\n---\n"
+    path.write_text(head + "Раз", encoding="utf-8")
+    post = publisher.parse_post(path)
+    publisher.save_state({"p": {"hash": post["hash"], "status": "scheduled"}})
+    await publisher.tick(bot)
+    sent = next(m for m in tg.of("SendMessage") if str(m.chat_id) == "-100")
+    assert sent.reply_markup.inline_keyboard[0][0].url == "https://t.me/x?startapp=a"
+    assert tg.of("PinChatMessage")
+
+    path.write_text(head + "Два", encoding="utf-8")
+    state = publisher.load_state()
+    state["p"]["status"] = "edit_approved"
+    publisher.save_state(state)
+    await publisher.tick(bot)
+    edit = tg.of("EditMessageText")[-1]
+    assert (edit.text, edit.reply_markup.inline_keyboard[0][0].text) == ("Два", "Открыть")
+    assert publisher.load_state()["p"]["status"] == "published"
+
+    path.write_text("time: 2026-01-01 10:00\nbutton: без ссылки\n---\nт", encoding="utf-8")
+    with pytest.raises(ValueError, match="button"):
+        publisher.parse_post(path)

@@ -61,7 +61,8 @@ export function QuickCover() {
 
   return (
     <div className="page no-tabbar">
-      <BackButton onClick={() => nav(-1)} />
+      {/* из канала сюда попадают сразу — возвращаться некуда, ведём на главную */}
+      <BackButton onClick={() => (window.history.state?.idx > 0 ? nav(-1) : nav("/", { replace: true }))} />
       <div className="qc-hero">
         <span className="qc-badge">0 {t("sum")}</span>
         <h1 className="title1">{t("qc_title")}</h1>

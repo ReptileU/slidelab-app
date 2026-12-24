@@ -6,6 +6,8 @@
     time: 2026-10-26 10:00             ← когда опубликовать (время компьютера)
     images: media/foto1.jpg, portfolio/01_ar-deko.png   ← необязательно, до 10 картинок
     carousel: yes                      ← необязательно: картинки листаются вбок, а не сеткой
+    button: Открыть | https://t.me/…   ← необязательно: кнопка-ссылка под постом (кроме альбома).
+                                         У закреплённого поста она видна и в шапке канала
     pin: yes                           ← необязательно: закрепить после публикации
     ---
     Текст поста (можно <b>жирный</b>, <i>курсив</i>, <a href="...">ссылки</a>)
@@ -38,6 +40,8 @@ from aiogram.filters import Command, StateFilter
 from aiogram.types import (
     CallbackQuery,
     FSInputFile,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
     InputMediaPhoto,
     InputRichMessage,
     InputRichMessageMedia,
@@ -111,10 +115,28 @@ def parse_post(path: Path) -> dict:
         "images": images,
         "missing": missing,
         "carousel": len(images) > 1 and meta.get("carousel", "").lower() in ("yes", "да", "1", "true"),
+        "button": _button(meta.get("button", "")),
         "pin": meta.get("pin", "").lower() in ("yes", "да", "1", "true"),
         "hash": hashlib.md5(raw.encode("utf-8")).hexdigest(),
         "img_sig": "|".join(f"{p.name}:{p.stat().st_size}" for p in images + ([video] if video else [])),
     }
+
+
+def _button(raw: str) -> tuple[str, str] | None:
+    text, sep, url = (x.strip() for x in raw.partition("|"))
+    if not raw.strip():
+        return None
+    if not (sep and text and url.startswith("https://")):
+        raise ValueError("кнопка пишется так: button: Текст | https://ссылка")
+    return text, url
+
+
+def channel_kb(post: dict, kind: str = "") -> InlineKeyboardMarkup | None:
+    """Кнопка-ссылка для канала. К альбому Telegram кнопку не даёт."""
+    if not post.get("button") or kind == "album" or (len(post["images"]) > 1 and not post.get("carousel") and not kind):
+        return None
+    text, url = post["button"]
+    return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=text, url=url)]])
 
 
 def url_cache_path(url: str) -> Path:
@@ -270,6 +292,8 @@ def _notes(post: dict) -> str:
         n += "\n🎬 Видео"
     if post["missing"]:
         n += "\n⚠️ Не найдены: " + ", ".join(f"<code>{str(m)[:60]}</code>" for m in post["missing"])
+    if post.get("button"):
+        n += f"\n🔗 Кнопка: {html.escape(post['button'][0])}"
     if post["pin"]:
         n += "\n📌 Будет закреплён"
     return n
@@ -306,7 +330,7 @@ async def send_edit_review(bot: Bot, post: dict, st: dict) -> None:
 async def publish(post: dict) -> dict:
     publisher: Bot = _cfg["publisher"]
     channel = _cfg["channel"]
-    res = await send_post(publisher, channel, post)
+    res = await send_post(publisher, channel, post, reply_markup=channel_kb(post))
     if post["pin"]:
         try:
             await publisher.pin_chat_message(channel, res["ids"][0], disable_notification=True)
@@ -320,21 +344,20 @@ async def edit_published(post: dict, st: dict) -> None:
     publisher: Bot = _cfg["publisher"]
     channel = _cfg["channel"]
     kind, tid = st.get("kind", "text"), st.get("text_id") or st.get("ids", [None])[0]
+    # без reply_markup Telegram при правке убирает кнопку, поэтому передаём её каждый раз
+    to = {"chat_id": channel, "message_id": tid, "reply_markup": channel_kb(post, kind)}
     if kind == "carousel":
-        await publisher.edit_message_text(chat_id=channel, message_id=tid, rich_message=carousel(post))
+        await publisher.edit_message_text(rich_message=carousel(post), **to)
     elif kind == "photo":
         if post["img_sig"] != st.get("img_sig", "") and len(post["images"]) == 1:
-            await publisher.edit_message_media(
-                InputMediaPhoto(media=FSInputFile(post["images"][0]), caption=post["text"]),
-                chat_id=channel,
-                message_id=tid,
-            )
+            media = InputMediaPhoto(media=FSInputFile(post["images"][0]), caption=post["text"])
+            await publisher.edit_message_media(media, **to)
         else:
-            await publisher.edit_message_caption(chat_id=channel, message_id=tid, caption=post["text"])
+            await publisher.edit_message_caption(caption=post["text"], **to)
     elif kind in ("album", "video"):
-        await publisher.edit_message_caption(chat_id=channel, message_id=tid, caption=post["text"])
+        await publisher.edit_message_caption(caption=post["text"], **to)
     else:
-        await publisher.edit_message_text(post["text"], chat_id=channel, message_id=tid)
+        await publisher.edit_message_text(post["text"], **to)
 
 
 def _published_state(post: dict, res: dict) -> dict:
@@ -364,6 +387,17 @@ async def tick(bot: Bot) -> None:
             changed = True
 
         status = st.get("status")
+        if status == "edit_approved":  # владелец уже согласился на правку — обновляем без вопроса
+            try:
+                await edit_published(post, st)
+                state[pid] = {**st, "hash": post["hash"], "img_sig": post["img_sig"], "status": "published"}
+                await bot.send_message(admin, f"✏️ Пост обновлён в канале: {st.get('link', '')}")
+            except Exception as e:
+                logging.exception("Ошибка редактирования")
+                state[pid] = {**st, "status": "published", "edit_hash": post["hash"]}
+                await bot.send_message(admin, f"⚠️ Не удалось изменить пост: {html.escape(str(e))}")
+            changed = True
+            continue
         if status in ("published", "edit_review"):
             if st.get("hash") != post["hash"] and st.get("edit_hash") != post["hash"]:
                 await send_edit_review(bot, post, st)
