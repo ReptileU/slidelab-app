@@ -366,15 +366,17 @@ async def tick(bot: Bot) -> None:
     # Очередь на одобрение: присылаем владельцу только ОДИН пост за раз (ближайший по времени).
     # Следующий придёт, когда ответите на текущий. Старые «review» без пометки q считаем очередью.
     posts = {path.stem: post for path, post, err in all_posts() if post and not err}
+    now = datetime.now()
     waiting = [pid for pid, st in state.items() if st.get("status") == "review" and st.get("q") and pid in posts]
-    if not waiting:
+    # Просроченный пост без ответа новые не держит; сами просроченные идут в конец очереди
+    if not any(posts[pid]["when"] >= now for pid in waiting):
         queue = sorted(
-            (posts[pid]["when"], pid)
+            (posts[pid]["when"] < now, posts[pid]["when"], pid)
             for pid, st in state.items()
             if pid in posts and (st.get("status") == "queued" or (st.get("status") == "review" and not st.get("q")))
         )
-        if queue:
-            _, pid = queue[0]
+        if queue and not (waiting and queue[0][0]):
+            _, _, pid = queue[0]
             await send_for_review(bot, posts[pid], left=len(queue) - 1)
             state[pid] = {**state[pid], "status": "review", "q": True}
             changed = True

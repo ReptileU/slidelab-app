@@ -1,20 +1,20 @@
-"""Счёт из Mini App: звёзды — ссылка для openInvoice, перевод — реквизиты и кнопка «Я оплатил» в чат."""
+"""Счёт из Mini App: звёзды и Click — ссылка для openInvoice, перевод — реквизиты и кнопка «Я оплатил» в чат."""
 
 import base64
 import binascii
 import html
 import logging
 
-from aiogram import Bot
 from aiogram.exceptions import TelegramAPIError
 from aiogram.types import BufferedInputFile, LabeledPrice
 
 from slidelab.api.schemas import InvoiceOut, PayCardOut
-from slidelab.core.enums import PlanCode
+from slidelab.core.enums import PaymentProvider, PlanCode
 from slidelab.core.errors import DomainError, InvalidTransitionError
 from slidelab.core.i18n import money
 from slidelab.core.models import Order, Payment, User
 from slidelab.core.services.packages import Credit
+from slidelab.core.services.payments import invoice_amount
 from slidelab.telegram import keyboards as kb
 from slidelab.telegram import views
 from slidelab.telegram.notifier import Notifier
@@ -23,20 +23,35 @@ log = logging.getLogger(__name__)
 MAX_RECEIPT = 3_000_000
 
 
-def ensure_stars(notifier: Notifier) -> None:
+def online_provider(notifier: Notifier, name: str) -> PaymentProvider:
+    """«stars» или «click» из приложения → способ оплаты, если он включён."""
+    if name == "click":
+        if notifier.settings.click_provider_token is None:
+            raise InvalidTransitionError("Оплата через Click пока не подключена — выберите другой способ")
+        return PaymentProvider.CLICK
     if not notifier.settings.stars:
         raise InvalidTransitionError("Оплата звёздами сейчас выключена — выберите перевод на карту")
+    return PaymentProvider.STARS
 
 
-async def stars_invoice(payment: Payment, title: str, description: str, *, bot: Bot) -> InvoiceOut:
-    url = await bot.create_invoice_link(
-        title=title[:32],
-        description=description[:255],
-        payload=f"pay:{payment.id}",
-        currency=payment.currency,
-        prices=[LabeledPrice(label=title[:32], amount=payment.amount)],
-    )
-    return InvoiceOut(provider="stars", url=url, amount=payment.amount, currency=payment.currency)
+async def online_invoice(payment: Payment, title: str, description: str, *, notifier: Notifier) -> InvoiceOut:
+    token = notifier.settings.click_provider_token
+    click = payment.provider is PaymentProvider.CLICK
+    try:
+        url = await notifier.bot.create_invoice_link(
+            title=title[:32],
+            description=description[:255],
+            payload=f"pay:{payment.id}",
+            currency=payment.currency,
+            prices=[LabeledPrice(label=title[:32], amount=invoice_amount(payment))],
+            provider_token=token.get_secret_value() if click and token else None,
+        )
+    except TelegramAPIError as e:
+        if not click:
+            raise
+        log.error("Счёт Click не создался: %s", e)
+        raise InvalidTransitionError("Click сейчас не отвечает — выберите другой способ оплаты") from None
+    return InvoiceOut(provider="click" if click else "stars", url=url, amount=payment.amount, currency=payment.currency)
 
 
 async def card_in_chat(

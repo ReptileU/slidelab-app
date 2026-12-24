@@ -111,6 +111,7 @@ class LedgerReason(StrEnum):
 
 class PaymentProvider(StrEnum):
     STARS = "stars"
+    CLICK = "click"  # счёт Telegram через CLICK (сумы), подтверждается сам
     MANUAL_CARD = "manual_card"  # перевод на карту, подтверждает менеджер
 
 
