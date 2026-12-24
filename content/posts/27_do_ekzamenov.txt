@@ -1,12 +1,7 @@
 time: 2027-01-14 12:00
-images: smm/cover_registon.jpg, smm/cover_neon.jpg, smm/cover_nauka.jpg, smm/cover_gazeta.jpg
+images: smm/ekzameny.jpg
 ---
-<b>Учёба начинается 18 января</b>
-Экзамены — после 20-го. Пришлите тему сейчас: бесплатная обложка покажет, каким будет дизайн, а к защите всё будет готово.
-@slidelab_order_bot
+<b>Успеете спокойно.</b>
+<b>Bemalol ulgurasiz.</b>
 
-———
-
-<b>O‘qish 18-yanvarda boshlanadi</b>
-Imtihonlar 20-yanvardan keyin. Mavzuni hozir yuboring: bepul muqova dizaynni ko‘rsatadi, himoyagacha hammasi tayyor bo‘ladi.
 @slidelab_order_bot
