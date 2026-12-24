@@ -1,0 +1,169 @@
+{
+  "01_znakomstvo": {
+    "hash": "13ecbf094d540b04d6e473d6291490fa",
+    "status": "review",
+    "q": true
+  },
+  "02_prais": {
+    "hash": "2394ab38de3b51a705d7ad0fe4fe79b9",
+    "img_sig": "url_1968cca53b55.png:139743",
+    "status": "edit_review",
+    "ids": [
+      8
+    ],
+    "kind": "photo",
+    "text_id": 8,
+    "link": "https://t.me/slidelab_uz/8",
+    "published_at": "2026-10-26 18:00",
+    "edit_hash": "39fe7ff30cd6e71010ce33fb57ee526e"
+  },
+  "03_kak_zakazat": {
+    "hash": "75b4f6bc72e50940718f9b3db6821106",
+    "status": "queued"
+  },
+  "04_garantii": {
+    "hash": "db570f17f720a02e3c10c8c5671e8956",
+    "img_sig": "url_65005e9b274d.png:1411017",
+    "status": "edit_review",
+    "ids": [
+      10
+    ],
+    "kind": "photo",
+    "text_id": 10,
+    "link": "https://t.me/slidelab_uz/10",
+    "published_at": "2026-10-29 15:09",
+    "edit_hash": "e6c0a21b0cfbc430d9a8ae0597b945e5"
+  },
+  "05_stil_ar-deko": {
+    "hash": "9daeb971a8650cdb722595ff3abf6195",
+    "img_sig": "url_0b1acce98943.png:1504877",
+    "status": "edit_review",
+    "ids": [
+      11
+    ],
+    "kind": "photo",
+    "text_id": 11,
+    "link": "https://t.me/slidelab_uz/11",
+    "published_at": "2026-10-29 15:09",
+    "edit_hash": "347ec4fdf6cc896253c708c8ef9454ea"
+  },
+  "06_stil_samarkand": {
+    "hash": "905874f9f3a2da464f915a4e7fa91d3f",
+    "img_sig": "url_1b0254e8a5a9.png:1113463|url_270827df6fa9.png:977676|url_8f43b7e410bb.png:952480|url_4734a3cc6c7e.png:1317026|url_4d7e7d050dad.png:1101731",
+    "status": "edit_review",
+    "ids": [
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "kind": "album",
+    "text_id": 12,
+    "link": "https://t.me/slidelab_uz/12",
+    "published_at": "2026-11-02 00:07",
+    "edit_hash": "20ee95a1d6077f9a352f07cdbc542dc5"
+  },
+  "07_oshibki": {
+    "hash": "c0dc6c4ba96a8334b5a4e9decf53a8a8",
+    "img_sig": "url_6f6aa021af5d.png:1313616",
+    "status": "edit_review",
+    "ids": [
+      17
+    ],
+    "kind": "photo",
+    "text_id": 17,
+    "link": "https://t.me/slidelab_uz/17",
+    "published_at": "2026-11-02 00:07",
+    "edit_hash": "ddf97cde6eb68b97b2864495c16f3edc"
+  },
+  "08_stil_yarkiy": {
+    "hash": "8c682acbe3b05a83ef10167fe0eef5d0",
+    "status": "queued"
+  },
+  "09_cifry": {
+    "hash": "aef24b6c64cda5cb0940ee9931e665ec",
+    "status": "queued"
+  },
+  "10_pakety": {
+    "hash": "7f5dff7acc3a9a901e0e2a62e9a66db3",
+    "status": "queued"
+  },
+  "11_stil_nauchnyy": {
+    "hash": "ab40c80145258c4d784cbc0d2698fedd",
+    "status": "queued"
+  },
+  "12_vystuplenie": {
+    "hash": "bf2d892e487b0b5a77299913bd0cc6a4",
+    "status": "queued"
+  },
+  "13_stil_premium": {
+    "hash": "82e76d97e1958f01de27429d15e1a746",
+    "status": "queued"
+  },
+  "14_stil_eko": {
+    "hash": "2aaaeb3bedef73dca85a049f50f5141a",
+    "status": "queued"
+  },
+  "15_stil_minimalizm": {
+    "hash": "22bdf7ec4a2f9aa6b4d4aa03b2d57a3b",
+    "status": "queued"
+  },
+  "00_kto_ya": {
+    "hash": "670f356a608ed7175df109e7178be7bc",
+    "img_sig": "url_1b0254e8a5a9.png:1113463|url_bf58dd0dfb9e.png:690164|url_7690f0f4ecf8.png:998830|url_44658b52973f.png:928848",
+    "status": "published",
+    "ids": [
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "kind": "album+text",
+    "text_id": 7,
+    "link": "https://t.me/slidelab_uz/3",
+    "published_at": "2026-10-26 17:00"
+  },
+  "20_znakomstvo": {
+    "hash": "283236d4eebf8832022869c2d41918aa",
+    "img_sig": "znakomstvo.jpg:201652",
+    "status": "published",
+    "ids": [
+      25
+    ],
+    "kind": "photo",
+    "text_id": 25,
+    "link": "https://t.me/slidelab_uz/25",
+    "published_at": "2026-12-24 10:26"
+  },
+  "21_12_stiley": {
+    "hash": "c34fe452857da59cb9498fd3a58cd56f",
+    "status": "scheduled"
+  },
+  "22_oshibki": {
+    "hash": "839c54c7384f2729f44f051327722316",
+    "status": "scheduled"
+  },
+  "23_noviy_god": {
+    "hash": "0ad694e67e3ccd3435e75c2c465e105d",
+    "status": "scheduled"
+  },
+  "24_tema_dizayn": {
+    "hash": "c6bfabb1f6e6e5c33b0b11ba2fa11129",
+    "status": "scheduled"
+  },
+  "25_zagolovok": {
+    "hash": "346c83d285fc31fb45c215cf57656d6a",
+    "status": "review",
+    "q": true
+  },
+  "26_statistika": {
+    "hash": "2f1bef39ad85b10783fde55136c94108",
+    "status": "queued"
+  },
+  "27_do_ekzamenov": {
+    "hash": "a871993cb50ba0047b7af23c6d76b106",
+    "status": "queued"
+  }
+}
