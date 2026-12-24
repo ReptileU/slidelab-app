@@ -26,6 +26,8 @@ export const ru = {
   pay_pkg_t: "Оплата пакета",
   pay_stars: "Звёздами Telegram",
   pay_stars_x: "{stars} ⭐ — в одно касание",
+  pay_click: "Click — картой онлайн",
+  pay_click_x: "Uzcard или Humo, подтвердится сразу",
   pay_card: "Переводом на карту",
   pay_card_x: "Uzum, Payme, Zoomrad",
   pay_card_sent:
@@ -93,6 +95,8 @@ export const uz: Dict = {
   pay_pkg_t: "Paket to‘lovi",
   pay_stars: "Telegram yulduzlari",
   pay_stars_x: "{stars} ⭐ — bir bosishda",
+  pay_click: "Click — karta orqali",
+  pay_click_x: "Uzcard yoki Humo, darhol tasdiqlanadi",
   pay_card: "Kartaga o‘tkazma",
   pay_card_x: "Uzum, Payme, Zoomrad",
   pay_card_sent:
@@ -159,6 +163,8 @@ export const en: Dict = {
   pay_pkg_t: "Pack payment",
   pay_stars: "Telegram Stars",
   pay_stars_x: "{stars} ⭐ — in one tap",
+  pay_click: "Click — pay by card",
+  pay_click_x: "Uzcard or Humo, confirmed instantly",
   pay_card: "Card transfer",
   pay_card_x: "Uzum, Payme, Zoomrad",
   pay_card_sent:

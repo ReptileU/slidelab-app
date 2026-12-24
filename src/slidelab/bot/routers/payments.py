@@ -182,6 +182,8 @@ async def on_successful_payment(message: Message, session: AsyncSession, user: U
     sp = message.successful_payment
     assert sp is not None
     # после отката объекты сессии устаревают — нужное для предупреждения берём заранее
+    in_stars = sp.currency == "XTR"
+    paid = f"{sp.total_amount} ⭐" if in_stars else f"{money(sp.total_amount // 100)} сум (Click)"
     who, tg_id, lang = views.client_name(user), user.tg_id, user.lang
     payment_id = await _resolve(session, user, sp.invoice_payload, sp.total_amount)
     try:
@@ -192,18 +194,18 @@ async def on_successful_payment(message: Message, session: AsyncSession, user: U
         )
         await session.commit()
     except Exception as e:
-        # Звёзды уже списаны, а Telegram это сообщение не повторит — владелец должен узнать в любом случае
+        # Деньги уже списаны, а Telegram это сообщение не повторит — владелец должен узнать в любом случае
         await session.rollback()
-        log.exception("Оплата звёздами не записалась")
+        log.exception("Оплата в Telegram не записалась")
         await flows.n.staff(
-            f"⚠️ <b>Звёзды получены, но оплата не записалась</b>\n{sp.total_amount} ⭐ · счёт "
+            f"⚠️ <b>Деньги получены, но оплата не записалась</b>\n{paid} · счёт "
             f"<code>{html.escape(sp.invoice_payload)}</code> · charge <code>{sp.telegram_payment_charge_id}</code>\n"
             f"{html.escape(who)} · ID: <code>{tg_id}</code>\n{html.escape(str(e))[:300]}"
         )
         await message.answer(t(lang, "receipt_sent"))
         return
     await flows.announce_paid(result, user)
-    if result.order is not None and not result.already_paid:
+    if in_stars and result.order is not None and not result.already_paid:
         await flows.n.staff(
             f"⭐ Возврат при необходимости — кнопка «Вернуть звёзды» в карточке заказа #{result.order.id}", user=user
         )

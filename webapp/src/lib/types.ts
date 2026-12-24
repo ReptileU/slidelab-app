@@ -118,6 +118,7 @@ export interface Catalog {
   bot_username: string;
   channel_username: string;
   stars: boolean;
+  click?: boolean;
 }
 
 export interface Quote {
@@ -181,7 +182,7 @@ export interface Order {
 }
 
 export interface Invoice {
-  provider: "stars" | "card";
+  provider: "stars" | "click" | "card";
   url: string | null;
   amount: number;
   currency: string;

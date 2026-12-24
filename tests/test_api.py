@@ -7,6 +7,7 @@ from typing import Any
 import pytest
 from aiogram.fsm.storage.memory import MemoryStorage
 from httpx import ASGITransport, AsyncClient
+from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
@@ -14,9 +15,11 @@ from fakes import TOKEN, FakeSession, make_bot
 from slidelab.api.auth import InitDataError, sign_init_data, validate_init_data
 from slidelab.api.main import create_app
 from slidelab.config import Settings
+from slidelab.core.errors import InvalidTransitionError
 from slidelab.core.models import Base, Order
 from slidelab.core.seed import seed
 from slidelab.core.services.orders import OrderService
+from slidelab.core.services.payments import PaymentService
 
 MANAGERS_CHAT = -100500
 CLIENT_TG = 777
@@ -63,7 +66,15 @@ async def env(tmp_path: Path) -> AsyncIterator[dict[str, Any]]:
     storage = MemoryStorage()
     app.state.sessionmaker, app.state.bot, app.state.storage = sessionmaker, bot, storage
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
-        yield {"client": client, "tg": tg, "storage": storage, "sm": sessionmaker, "bot": bot, "work": tmp_path}
+        yield {
+            "client": client,
+            "tg": tg,
+            "storage": storage,
+            "sm": sessionmaker,
+            "bot": bot,
+            "work": tmp_path,
+            "settings": settings,
+        }
     await engine.dispose()
 
 
@@ -173,6 +184,30 @@ async def test_approve_cover_and_pay_with_stars(env: dict[str, Any]) -> None:
     assert (inv["provider"], inv["amount"], inv["currency"]) == ("stars", 190, "XTR")
     link = env["tg"].of("CreateInvoiceLink")[-1]
     assert link.payload.startswith("pay:") and link.prices[0].amount == 190
+
+
+async def test_pay_with_click(env: dict[str, Any]) -> None:
+    c: AsyncClient = env["client"]
+    order_id = (await c.post("/api/orders", json=ORDER, headers=auth())).json()["id"]
+    url = f"/api/orders/{order_id}/invoice"
+    assert (await c.get("/api/catalog", headers=auth())).json()["click"] is False
+    assert (await c.post(url, json={"provider": "click"}, headers=auth())).status_code == 409  # не подключён
+
+    env["settings"].click_provider_token = SecretStr("click:TEST")
+    assert (await c.get("/api/catalog", headers=auth())).json()["click"] is True
+    inv = (await c.post(url, json={"provider": "click"}, headers=auth())).json()
+    assert (inv["provider"], inv["amount"], inv["currency"]) == ("click", 29000, "UZS")
+    link = env["tg"].of("CreateInvoiceLink")[-1]
+    assert (link.provider_token, link.currency, link.prices[0].amount) == ("click:TEST", "UZS", 2_900_000)  # тийины
+
+    async with env["sm"]() as s:
+        service = PaymentService(s)
+        payment_id = int(link.payload.removeprefix("pay:"))
+        with pytest.raises(InvalidTransitionError):
+            await service.check_pending(payment_id, 29000, "UZS")
+        await service.check_pending(payment_id, 2_900_000, "UZS")
+        result = await service.mark_paid(payment_id, external_id="ch")
+        assert result.order is not None and result.order.is_paid
 
 
 async def test_pay_by_card_sends_details_to_chat(env: dict[str, Any]) -> None:
