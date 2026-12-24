@@ -83,3 +83,28 @@
   -webkit-backdrop-filter: blur(20px);
 }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 12px) scale(0.9); } }
+
+/* закрыть: круг 32px, а нажимается 44px */
+.sheet-x { position: relative; flex: 0 0 auto; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0;
+  border-radius: 50%; background: var(--fill); color: var(--label); cursor: pointer; }
+.sheet-x::after { content: ""; position: absolute; inset: -6px; }
+.sheet-head { gap: 12px; }
+
+/* оплата: сумма и способы крупными плитками */
+.pay-total { margin: 4px 0 20px; }
+.pay-total span { display: block; font-size: 15px; line-height: 20px; color: var(--secondary); }
+.pay-total b { display: block; font-size: 40px; line-height: 46px; font-weight: 700; letter-spacing: -1px; white-space: nowrap; }
+.pay-total small { font-size: 22px; font-weight: 600; letter-spacing: 0; }
+.pay-ways { display: grid; gap: 10px; }
+.pay-way { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 14px 16px; border: 0; border-radius: var(--r-lg);
+  font: inherit; text-align: left; color: var(--label); background: var(--fill); cursor: pointer; transition: transform 0.2s var(--ease-out), opacity 0.2s; }
+.pay-way:active { transform: scale(0.98); }
+.pay-way:disabled { opacity: 0.5; }
+.pay-way i { flex: 0 0 auto; display: grid; place-items: center; width: 24px; height: 24px; }
+.pay-way i svg { width: 24px; height: 24px; }
+.pay-way span { flex: 1; min-width: 0; }
+.pay-way b { display: block; font-size: 17px; line-height: 22px; font-weight: 600; }
+.pay-way small { display: block; font-size: 14px; line-height: 19px; color: var(--secondary); }
+.pay-way > svg { flex: 0 0 auto; opacity: 0.45; }
+.pay-way.main { color: var(--on-accent); background: var(--gloss-btn); box-shadow: var(--gloss-btn-hi), var(--gloss-btn-shadow); }
+.pay-way.main small { color: inherit; opacity: 0.7; }

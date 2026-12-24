@@ -191,6 +191,8 @@ TEXTS: dict[str, str] = {
     "pay_credit": "\n<i>Order #{id} counted: −{amount} UZS.</i>",
     "pay_early": "\n\n<i>The cover is free. You can pay now or after you see it.</i>",
     "pay_cards": "\n\nTransfer to a card — tap the number to copy it:\n{cards}{name}\n\nThen tap «I've paid» and send the receipt.",
+    "pay_site": "\n\nBy card — on the payment page: the amount, the card number and a place for the receipt.",
+    "btn_pay_site": "Pay by card",
     "pay_name": "\nRecipient: {name}",
     "pay_stars_only": "\n\nPay with Telegram Stars — one button, confirmed instantly.",
     "pay_stars_too": "\n\nOr with Telegram Stars — confirmed instantly.",

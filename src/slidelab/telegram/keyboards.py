@@ -314,8 +314,12 @@ def pay(
     ref: str,
     cards: bool,
     credit: int = 0,
+    site_url: str | None = None,
 ) -> InlineKeyboardMarkup | None:
     rows = []
+    if site_url:  # перевод — на странице сайта, там же и чек
+        rows.append([InlineKeyboardButton(text=t(lang, "btn_pay_site"), url=site_url)])
+        cards = False
     if stars:
         label = t(lang, "btn_pay_stars", stars=stars)
         if stars_url:
